@@ -1,0 +1,265 @@
+@page "/workorders"
+@page "/workorders/Page/{Page:int}"
+@attribute [Authorize]
+
+<div class="wol-page">
+
+    <!-- ── Header ── -->
+    <div class="wol-header">
+        <div class="wol-header-left">
+            <div class="wol-header-icon">
+                <i class="bi bi-clipboard2-check-fill"></i>
+            </div>
+            <div>
+                <h1 class="wol-title">Work Orders</h1>
+                <p class="wol-subtitle">Manage and track all workshop jobs</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Filter Bar ── -->
+    <div class="wol-filter-card">
+        <div class="wol-filter-label">
+            <i class="bi bi-funnel-fill"></i> Filter
+        </div>
+        <EditForm Model="filterRequest" OnValidSubmit="ApplyFilter">
+            <div class="wol-filter-grid">
+                <div class="wol-filter-group">
+                    <label class="wol-filter-field-label">Search</label>
+                    <InputText @bind-Value="filterRequest.SearchTerm" placeholder="Customer, vehicle…" class="wol-input" />
+                </div>
+                <div class="wol-filter-group">
+                    <label class="wol-filter-field-label">Status</label>
+                    <InputSelect @bind-Value="filterRequest.State" class="wol-input">
+                        <option value="">All Status</option>
+                        @foreach (var st in Enum.GetValues<WorkOrderState>())
+                        {
+                            <option value="@st">@st</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="wol-filter-group">
+                    <label class="wol-filter-field-label">From Date</label>
+                    <InputDate @bind-Value="filterRequest.StartDateFrom" class="wol-input" />
+                </div>
+                <div class="wol-filter-group">
+                    <label class="wol-filter-field-label">To Date</label>
+                    <InputDate @bind-Value="filterRequest.StartDateTo" class="wol-input" />
+                </div>
+                <div class="wol-filter-actions">
+                    <button type="submit" class="wol-btn wol-btn-primary">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                    <button type="button" class="wol-btn wol-btn-ghost" @onclick="ResetFilter">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+
+    <!-- ── Table / Results ── -->
+    @if (pagedResult?.Items == null)
+    {
+        <div class="wol-loading">
+            <div class="spinner-border" role="status" style="color:#f97316; width:2.5rem; height:2.5rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <span class="wol-loading-text">Loading work orders…</span>
+        </div>
+    }
+    else if (!pagedResult.Items.Any())
+    {
+        <div class="wol-empty">
+            <i class="bi bi-inbox wol-empty-icon"></i>
+            <h3>No work orders found</h3>
+            <p>Try adjusting your filters or search term.</p>
+        </div>
+    }
+    else
+    {
+        <div class="wol-table-card">
+            <div class="wol-table-wrap">
+                <table class="wol-table">
+                    <thead>
+                        <tr>
+                            <th @onclick='() => SortBy(nameof(WorkOrderListItemModel.Vehicle))'>
+                                Vehicle <i class="bi @GetSortIcon(nameof(WorkOrderListItemModel.Vehicle))"></i>
+                            </th>
+                            <th @onclick='() => SortBy(nameof(WorkOrderListItemModel.Customer))'>
+                                Customer <i class="bi @GetSortIcon(nameof(WorkOrderListItemModel.Customer))"></i>
+                            </th>
+                            <th class="text-center" @onclick='() => SortBy(nameof(WorkOrderListItemModel.Spot))'>
+                                Spot <i class="bi @GetSortIcon(nameof(WorkOrderListItemModel.Spot))"></i>
+                            </th>
+                            <th class="text-center" @onclick='() => SortBy(nameof(WorkOrderListItemModel.Labor))'>
+                                Labor <i class="bi @GetSortIcon(nameof(WorkOrderListItemModel.Labor))"></i>
+                            </th>
+                            <th>Tasks</th>
+                            <th class="text-center" @onclick='() => SortBy(nameof(WorkOrderListItemModel.State))'>
+                                Status <i class="bi @GetSortIcon(nameof(WorkOrderListItemModel.State))"></i>
+                            </th>
+                            <th @onclick='() => SortBy(nameof(WorkOrderListItemModel.StartAtUtc))'>
+                                Time Slot <i class="bi @GetSortIcon(nameof(WorkOrderListItemModel.StartAtUtc))"></i>
+                            </th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var wo in pagedResult.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="wol-vehicle">
+                                        <div class="wol-vehicle-main">@wo.Vehicle.Make @wo.Vehicle.Model</div>
+                                        <div class="wol-vehicle-sub">@wo.Vehicle.Year · @wo.Vehicle.LicensePlate</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="wol-customer">
+                                        <div class="wol-customer-avatar">@(wo.Customer?[..1]?.ToUpper() ?? "?")</div>
+                                        @wo.Customer
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="wol-spot-badge">@wo.Spot</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="wol-labor">@wo.Labor</span>
+                                </td>
+                                <td>
+                                    <div class="wol-tasks">
+                                        @foreach (var task in wo.RepairTasks)
+                                        {
+                                            @UIHelper.GetServiceBadge(task)
+                                        }
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    @UIHelper.GetStatusBadge(wo.State)
+                                </td>
+                                <td>
+                                    <TimeSlotDisplayComponent StartAt="wo.StartAtUtc" EndAt="wo.EndAtUtc" />
+                                </td>
+                                <td>
+                                    <div class="wol-actions">
+                                        <a class="wol-action-btn" href="/workorder-details/@wo.WorkOrderId" title="Details">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                        <AuthorizeView Roles="Manager">
+                                            <Authorized>
+                                                @if (wo.State == WorkOrderState.Completed)
+                                                {
+                                                    if (wo.InvoiceId.HasValue)
+                                                    {
+                                                        <a class="wol-action-btn" href="/invoice/@wo.InvoiceId" title="View Invoice">
+                                                            <i class="bi bi-file-earmark-text"></i>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button class="wol-action-btn wol-action-btn-primary" @onclick="() => CreateInvoice(wo.WorkOrderId)" title="Create Invoice">
+                                                            <i class="bi bi-plus-circle"></i>
+                                                        </button>
+                                                    }
+                                                }
+                                            </Authorized>
+                                        </AuthorizeView>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ── Pagination ── -->
+        <div class="wol-paginator-wrap">
+            <Paginator TotalItems="pagedResult.TotalCount" ItemsPerPage="pagedResult.PageSize"
+                CurrentPageNumber="pagedResult.PageNumber" NavUrl="workorders/page/" />
+        </div>
+    }
+</div>
+
+@code {
+    [Inject] private ServiceApi serviceApi { get; set; } = default!;
+    [Inject] private NavigationManager navigationManager { get; set; } = default!;
+    [Inject] private IAccountManagement accountManagement { get; set; } = default!;
+
+    [Parameter] public int Page { get; set; }
+
+    private WorkOrderFilterRequest filterRequest = new WorkOrderFilterRequest();
+    private PageRequest pageRequest = new PageRequest { Page = 1, PageSize = 10 };
+    private PaginatedList<WorkOrderListItemModel>? pagedResult;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await accountManagement.CheckAuthenticatedAsync())
+            navigationManager.NavigateTo("/login");
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        pageRequest = new PageRequest
+        {
+            Page = Page <= 0 ? 1 : Page,
+            PageSize = 10
+        };
+        await LoadWorkOrders();
+    }
+
+    private async Task LoadWorkOrders()
+    {
+        var pagedResponseResult = await serviceApi.GetWorkOrdersAsync(filterRequest, pageRequest);
+        if (pagedResponseResult.IsSuccess)
+            pagedResult = pagedResponseResult.Data;
+    }
+
+    private async Task ApplyFilter()
+    {
+        pageRequest.Page = 1;
+        await LoadWorkOrders();
+    }
+
+    private async Task ResetFilter()
+    {
+        filterRequest = new WorkOrderFilterRequest();
+        pageRequest.Page = 1;
+        await LoadWorkOrders();
+    }
+
+    private async Task SortBy(string column)
+    {
+        if (filterRequest.SortColumn.Equals(column, StringComparison.OrdinalIgnoreCase))
+        {
+            if (filterRequest.SortDirection.Equals("desc", StringComparison.OrdinalIgnoreCase))
+            {
+                filterRequest.SortDirection = "asc";
+            }
+            else
+            {
+                filterRequest.SortColumn = "createdAt";
+                filterRequest.SortDirection = "desc";
+            }
+        }
+        else
+        {
+            filterRequest.SortColumn = column;
+            filterRequest.SortDirection = "desc";
+        }
+        await LoadWorkOrders();
+    }
+
+    private async Task CreateInvoice(Guid workOrderId)
+    {
+        var createInvoiceResult = await serviceApi.IssueInvoiceAsync(workOrderId);
+        if (createInvoiceResult.IsSuccess)
+            navigationManager.NavigateTo($"/invoice/{createInvoiceResult.Data!.InvoiceId}");
+    }
+
+    private string GetSortIcon(string column)
+        => filterRequest.SortColumn.Equals(column, StringComparison.OrdinalIgnoreCase)
+            ? (filterRequest.SortDirection.Equals("asc", StringComparison.OrdinalIgnoreCase) ? "bi-arrow-up" : "bi-arrow-down")
+            : string.Empty;
+}

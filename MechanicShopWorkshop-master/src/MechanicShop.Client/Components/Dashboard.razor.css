@@ -1,0 +1,344 @@
+/* ============================================================
+   Dashboard Styles — Mechanic Shop Premium UI
+   ============================================================ */
+
+/* ─── Dashboard Header ───────────────────────────────────────── */
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, rgba(249,115,22,0.12) 0%, rgba(239,68,68,0.08) 100%);
+    border: 1px solid rgba(249,115,22,0.2);
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+}
+
+.dashboard-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin: 0 0 0.3rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.greeting-icon {
+    font-size: 1.5rem;
+}
+
+.dashboard-subtitle {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.live-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #4ade80;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse-green 2s infinite;
+}
+
+@keyframes pulse-green {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* ─── Section Label ──────────────────────────────────────────── */
+.section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 0.85rem;
+}
+
+.section-label i {
+    font-size: 0.9rem;
+    color: #f97316;
+}
+
+.mb-section {
+    margin-bottom: 2rem;
+}
+
+/* ─── Stats Grid ─────────────────────────────────────────────── */
+.stats-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.stats-grid-5 {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.stats-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+/* ─── Stat Card ──────────────────────────────────────────────── */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    cursor: default;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.stat-card:hover .stat-glow {
+    opacity: 1;
+}
+
+/* Glow Overlay */
+.stat-glow {
+    position: absolute;
+    bottom: -40px;
+    right: -20px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    filter: blur(25px);
+}
+
+/* ─── Stat Icon Wrap ─────────────────────────────────────────── */
+.stat-icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+/* ─── Stat Info ──────────────────────────────────────────────── */
+.stat-value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ─── Card Themes ────────────────────────────────────────────── */
+
+/* Total Orders — Blue */
+.stat-total .stat-icon-wrap {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+}
+.stat-total .stat-glow { background: #3b82f6; }
+.stat-total:hover { border-color: rgba(59,130,246,0.35); }
+
+/* Scheduled — Amber */
+.stat-scheduled .stat-icon-wrap {
+    background: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
+}
+.stat-scheduled .stat-glow { background: #f59e0b; }
+.stat-scheduled:hover { border-color: rgba(251,191,36,0.35); }
+
+/* In Progress — Cyan */
+.stat-progress .stat-icon-wrap {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+}
+.stat-progress .stat-glow { background: #06b6d4; }
+.stat-progress:hover { border-color: rgba(6,182,212,0.35); }
+
+/* Completed — Emerald */
+.stat-completed .stat-icon-wrap {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+.stat-completed .stat-glow { background: #22c55e; }
+.stat-completed:hover { border-color: rgba(34,197,94,0.35); }
+
+/* Cancelled — Red */
+.stat-cancelled .stat-icon-wrap {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+.stat-cancelled .stat-glow { background: #ef4444; }
+.stat-cancelled:hover { border-color: rgba(239,68,68,0.35); }
+
+/* Revenue — Violet */
+.stat-revenue .stat-icon-wrap {
+    background: rgba(139, 92, 246, 0.15);
+    color: #a78bfa;
+}
+.stat-revenue .stat-glow { background: #8b5cf6; }
+.stat-revenue:hover { border-color: rgba(139,92,246,0.35); }
+
+/* Parts Cost — Orange */
+.stat-parts .stat-icon-wrap {
+    background: rgba(249, 115, 22, 0.15);
+    color: #fb923c;
+}
+.stat-parts .stat-glow { background: #f97316; }
+.stat-parts:hover { border-color: rgba(249,115,22,0.35); }
+
+/* Labor Cost — Pink */
+.stat-labor .stat-icon-wrap {
+    background: rgba(236, 72, 153, 0.15);
+    color: #f472b6;
+}
+.stat-labor .stat-glow { background: #ec4899; }
+.stat-labor:hover { border-color: rgba(236,72,153,0.35); }
+
+/* Net Profit — Mint */
+.stat-profit .stat-icon-wrap {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+}
+.stat-profit .stat-glow { background: #10b981; }
+.stat-profit:hover { border-color: rgba(16,185,129,0.35); }
+
+/* Vehicles — Indigo */
+.stat-vehicles .stat-icon-wrap {
+    background: rgba(99, 102, 241, 0.15);
+    color: #818cf8;
+}
+.stat-vehicles .stat-glow { background: #6366f1; }
+.stat-vehicles:hover { border-color: rgba(99,102,241,0.35); }
+
+/* Customers — Rose */
+.stat-customers .stat-icon-wrap {
+    background: rgba(244, 63, 94, 0.15);
+    color: #fb7185;
+}
+.stat-customers .stat-glow { background: #f43f5e; }
+.stat-customers:hover { border-color: rgba(244,63,94,0.35); }
+
+/* Margin — Teal */
+.stat-margin .stat-icon-wrap {
+    background: rgba(20, 184, 166, 0.15);
+    color: #2dd4bf;
+}
+.stat-margin .stat-glow { background: #14b8a6; }
+.stat-margin:hover { border-color: rgba(20,184,166,0.35); }
+
+/* Completion — Lime */
+.stat-completion .stat-icon-wrap {
+    background: rgba(132, 204, 22, 0.15);
+    color: #a3e635;
+}
+.stat-completion .stat-glow { background: #84cc16; }
+.stat-completion:hover { border-color: rgba(132,204,22,0.35); }
+
+/* Avg Revenue — Sky */
+.stat-avg-rev .stat-icon-wrap {
+    background: rgba(14, 165, 233, 0.15);
+    color: #38bdf8;
+}
+.stat-avg-rev .stat-glow { background: #0ea5e9; }
+.stat-avg-rev:hover { border-color: rgba(14,165,233,0.35); }
+
+/* Orders Per Vehicle — Slate */
+.stat-opv .stat-icon-wrap {
+    background: rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+}
+.stat-opv .stat-glow { background: #64748b; }
+.stat-opv:hover { border-color: rgba(148,163,184,0.35); }
+
+/* Parts Ratio — Yellow */
+.stat-parts-ratio .stat-icon-wrap {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+.stat-parts-ratio .stat-glow { background: #eab308; }
+.stat-parts-ratio:hover { border-color: rgba(234,179,8,0.35); }
+
+/* Cancel Rate — Coral */
+.stat-cancel-rate .stat-icon-wrap {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+}
+.stat-cancel-rate .stat-glow { background: #ef4444; }
+.stat-cancel-rate:hover { border-color: rgba(239,68,68,0.3); }
+
+/* ─── Animated Gear ──────────────────────────────────────────── */
+.spinning-gear {
+    display: inline-block;
+    animation: spin-slow 3s linear infinite;
+}
+
+@keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ─── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+    .stats-grid-5 { grid-template-columns: repeat(3, 1fr); }
+    .stats-grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .stats-grid-5,
+    .stats-grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+    .stat-value { font-size: 1.3rem; }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+    }
+
+    .dashboard-title { font-size: 1.3rem; }
+}
+
+@media (max-width: 480px) {
+    .stats-grid-5,
+    .stats-grid-4 { grid-template-columns: 1fr; }
+}

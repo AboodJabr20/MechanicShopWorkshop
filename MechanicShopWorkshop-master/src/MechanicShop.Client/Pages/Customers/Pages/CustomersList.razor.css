@@ -1,0 +1,66 @@
+/* ================================================================
+   Customers Page — Premium Dark UI
+   ================================================================ */
+
+/* ── Page wrapper ─────────────────────────────────────────────── */
+.container-fluid {
+    background: #0f1117;
+    min-height: calc(100dvh - 64px);
+}
+
+/* ── Page Header ──────────────────────────────────────────────── */
+.cust-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ── Search / Filter bar ──────────────────────────────────────── */
+.cust-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: blur(12px);
+}
+
+/* ── Customer card ────────────────────────────────────────────── */
+.customer-card {
+    background: rgba(255,255,255,0.035) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+    border-radius: 16px !important;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    overflow: hidden;
+}
+
+.customer-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(249,115,22,0.15) !important;
+    border-color: rgba(249,115,22,0.25) !important;
+}
+
+/* Card accent stripe on hover */
+.customer-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #f97316, #ef4444);
+    opacity: 0;
+    transition: opacity 0.22s;
+    border-radius: 16px 16px 0 0;
+}
+
+.customer-card:hover::before {
+    opacity: 1;
+}

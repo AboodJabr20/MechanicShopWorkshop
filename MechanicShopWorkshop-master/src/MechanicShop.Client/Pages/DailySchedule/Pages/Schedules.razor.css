@@ -1,0 +1,362 @@
+/* ================================================================
+   Schedules Page — Premium Dark UI
+   ================================================================ */
+
+/* ── Page Root — natural flow, no fixed height ─────────────────── */
+.sc-page {
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem 1.4rem 1.4rem;
+    min-height: calc(100dvh - 64px);
+    gap: 0.6rem;
+    box-sizing: border-box;
+    background: #0f1117;
+}
+
+/* ── Toolbar ────────────────────────────────────────────────────── */
+.sc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px;
+    padding: 0.9rem 1.25rem;
+    flex-shrink: 0;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* Title group */
+.sc-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+.sc-title-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #fff;
+    box-shadow: 0 0 20px rgba(249,115,22,0.5);
+    flex-shrink: 0;
+}
+
+.sc-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+}
+
+.sc-date-label {
+    font-size: 0.72rem;
+    color: #64748b;
+    font-weight: 500;
+    margin-top: 1px;
+}
+
+/* Date navigation */
+.sc-date-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.sc-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #94a3b8;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+.sc-icon-btn:hover:not(:disabled) {
+    background: rgba(249,115,22,0.15);
+    border-color: rgba(249,115,22,0.35);
+    color: #f97316;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(249,115,22,0.2);
+}
+
+.sc-icon-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Date picker pill */
+.sc-datepicker-pill {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(249,115,22,0.25);
+    border-radius: 10px;
+    padding: 0.42rem 0.9rem;
+    transition: all 0.2s;
+}
+
+.sc-datepicker-pill:focus-within {
+    border-color: rgba(249,115,22,0.6);
+    box-shadow: 0 0 0 3px rgba(249,115,22,0.12);
+    background: rgba(249,115,22,0.07);
+}
+
+.sc-datepicker-pill.sc-pill-loading {
+    opacity: 0.5;
+    animation: sc-pulse 1.4s ease-in-out infinite;
+}
+
+.sc-datepicker {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: #e2e8f0 !important;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 0 !important;
+    font-family: inherit;
+    min-width: 135px;
+    cursor: pointer;
+}
+
+.sc-datepicker::-webkit-calendar-picker-indicator {
+    filter: invert(0.65) sepia(1) saturate(4) hue-rotate(5deg);
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+/* Today button */
+.sc-today-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.46rem 1.1rem;
+    background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 16px rgba(249,115,22,0.45);
+    transition: transform 0.18s, box-shadow 0.18s, opacity 0.18s;
+    white-space: nowrap;
+}
+
+.sc-today-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(249,115,22,0.6);
+}
+
+.sc-today-btn:active:not(:disabled) { transform: translateY(0); }
+
+.sc-today-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Labor filter pill */
+.sc-labor-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 0.42rem 0.85rem;
+    min-width: 155px;
+    transition: border-color 0.2s;
+    color: #64748b;
+}
+
+.sc-labor-pill:focus-within {
+    border-color: rgba(249,115,22,0.35);
+    color: #f97316;
+}
+
+.sc-labor-select {
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+}
+
+.sc-labor-select option { background: #1a1d2e; color: #e2e8f0; }
+.sc-labor-select:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Loading bar ──────────────────────────────────────────────── */
+.sc-loader {
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 99px;
+    overflow: hidden;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.sc-loader.sc-loader-active { opacity: 1; }
+
+.sc-loader-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #f97316, #ef4444, #a855f7, #f97316);
+    background-size: 300%;
+    border-radius: 99px;
+    animation: sc-loader-anim 1.6s ease-in-out infinite;
+}
+
+@keyframes sc-loader-anim {
+    0%   { width: 0%;   margin-left: 0%;   background-position: 0%; }
+    50%  { width: 70%;  margin-left: 15%;  background-position: 100%; }
+    100% { width: 0%;   margin-left: 100%; background-position: 200%; }
+}
+
+@keyframes sc-pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+/* ══════════════════════════════════════════════════
+   GRID — Natural document flow (no fixed height, no
+   overflow:auto) so time gutter and spots always
+   scroll together with the page.
+══════════════════════════════════════════════════ */
+
+/* Sticky spot header row */
+.sc-header-row {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 64px;          /* below fixed app header */
+    z-index: 30;
+    background: rgba(14,18,30,0.97);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    margin-bottom: 2px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.sc-time-gutter-head {
+    flex-shrink: 0;
+    width: 72px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    padding: 0.6rem 0;
+}
+
+.sc-spot-head {
+    flex: 1;
+    min-width: 100px;
+    border-left: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+}
+
+/* ── Grid body — normal flow, shares page scroll ── */
+.sc-grid-body {
+    display: flex;
+    align-items: flex-start;  /* critical: stretch would break alignment */
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.012);
+}
+
+/* Time gutter column */
+.sc-time-gutter {
+    flex-shrink: 0;
+    width: 72px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+/* Spot slot columns */
+.sc-spot-col {
+    flex: 1;
+    min-width: 100px;
+    border-left: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Now line ─────────────────────────────────────────────────── */
+.sc-now-line {
+    position: relative;
+    width: 100%;
+    border-top: 2px solid #f97316;
+    box-shadow: 0 0 10px rgba(249,115,22,0.7);
+}
+
+.sc-now-dot {
+    position: absolute;
+    left: 70px;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    background: #f97316;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(249,115,22,0.9);
+}
+
+.sc-now-label {
+    position: absolute;
+    top: -1.1rem;
+    right: 0.5rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #f97316;
+    background: rgba(15,17,23,0.9);
+    border: 1px solid rgba(249,115,22,0.4);
+    padding: 1px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 850px) {
+    .sc-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+    }
+    .sc-date-nav { justify-content: center; }
+    .sc-title-group { justify-content: center; }
+    .sc-labor-pill { min-width: unset; }
+}

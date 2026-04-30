@@ -1,0 +1,266 @@
+@implements IAsyncDisposable
+@using System.Globalization
+
+<div class="page-container">
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="dashboard-header-text">
+        <h1 class="dashboard-title">
+            <span class="greeting-icon">🔧</span>
+            Today's Overview
+        </h1>
+        <p class="dashboard-subtitle">
+            <i class="bi bi-calendar3 me-1"></i>
+            @data?.Date.ToString("dddd, MMMM dd, yyyy", CultureInfo.InvariantCulture)
+        </p>
+    </div>
+    <div class="live-badge">
+        <span class="live-dot"></span>
+        Live
+    </div>
+</div>
+
+<!-- Section: Order Status -->
+<div class="section-label">
+    <i class="bi bi-clipboard2-pulse-fill"></i>
+    Order Status
+</div>
+<div class="stats-grid stats-grid-5 mb-section">
+    <div class="stat-card stat-total">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-list-ol"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@(data?.Total ?? 0)</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-scheduled">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@(data?.Scheduled ?? 0)</div>
+            <div class="stat-label">Scheduled</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-progress">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-gear-fill spinning-gear"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@(data?.InProgress ?? 0)</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-completed">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@(data?.Completed ?? 0)</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-cancelled">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-x-circle-fill"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@(data?.Cancelled ?? 0)</div>
+            <div class="stat-label">Cancelled</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+</div>
+
+<!-- Section: Financials -->
+<div class="section-label">
+    <i class="bi bi-cash-stack"></i>
+    Financial Summary
+</div>
+<div class="stats-grid stats-grid-4 mb-section">
+    <div class="stat-card stat-revenue">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-currency-dollar"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@FormatCurrency(data?.TotalRevenue ?? 0)</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-parts">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-hammer"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@FormatCurrency(data?.TotalPartsCost ?? 0)</div>
+            <div class="stat-label">Parts Cost</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-labor">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-person-fill-gear"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@FormatCurrency(data?.TotalLaborCost ?? 0)</div>
+            <div class="stat-label">Labor Cost</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-profit">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@FormatCurrency(data?.NetProfit ?? 0)</div>
+            <div class="stat-label">Net Profit</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+</div>
+
+<!-- Section: Analytics -->
+<div class="section-label">
+    <i class="bi bi-bar-chart-fill"></i>
+    Analytics & Rates
+</div>
+<div class="stats-grid stats-grid-4 mb-section">
+    <div class="stat-card stat-vehicles">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-car-front-fill"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@(data?.UniqueVehicles ?? 0)</div>
+            <div class="stat-label">Unique Vehicles</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-customers">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-person-lines-fill"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@(data?.UniqueCustomers ?? 0)</div>
+            <div class="stat-label">Unique Customers</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-margin">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-pie-chart-fill"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@string.Format("{0:F1}%", data?.ProfitMargin ?? 0)</div>
+            <div class="stat-label">Profit Margin</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-completion">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-clipboard-data-fill"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@string.Format("{0:F1}%", data?.CompletionRate ?? 0)</div>
+            <div class="stat-label">Completion Rate</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+</div>
+
+<div class="stats-grid stats-grid-4">
+    <div class="stat-card stat-avg-rev">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-speedometer2"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@FormatCurrency(data?.AverageRevenuePerOrder ?? 0)</div>
+            <div class="stat-label">Avg. Revenue / Order</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-opv">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-arrow-repeat"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@string.Format("{0:F2}", data?.OrdersPerVehicle ?? 0)</div>
+            <div class="stat-label">Orders / Vehicle</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-parts-ratio">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-tools"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@string.Format("{0:F1}%", data?.PartsCostRatio ?? 0)</div>
+            <div class="stat-label">Parts Cost Ratio</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <div class="stat-card stat-cancel-rate">
+        <div class="stat-icon-wrap">
+            <i class="bi bi-dash-circle-fill"></i>
+        </div>
+        <div class="stat-info">
+            <div class="stat-value">@string.Format("{0:F1}%", data?.CancellationRate ?? 0)</div>
+            <div class="stat-label">Cancellation Rate</div>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+</div>
+
+</div>
+
+@code {
+    [Inject]
+    private ServiceApi _serviceApi { get; set; } = default!;
+
+    [Inject]
+    private WorkOrderHubClient _hubClient { get; set; } = default!;
+
+    private TodayWorkOrderStatsModel? data;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await _hubClient.StartAsync(RefreshDashboard);
+        await RefreshDashboard();
+    }
+
+    private string FormatCurrency(decimal amount)
+    {
+        return amount.ToString("C", CultureInfo.GetCultureInfo("en-us"));
+    }
+
+    private async Task RefreshDashboard()
+    {
+        var statsData = await _serviceApi.GetTodayWorkOrderStatsAsync();
+
+        if (statsData.IsSuccess)
+        {
+            data = statsData.Data;
+            StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hubClient is not null)
+        {
+            try
+            {
+                await _hubClient.DisposeAsync();
+            }
+            catch
+            {
+            }
+        }
+    }
+}

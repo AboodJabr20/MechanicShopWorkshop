@@ -1,0 +1,41 @@
+@if (Show)
+{ 
+    <div class="dialog-container" @onclick="OnBackdropClick" @onclick:stopPropagation="true">
+
+        <div class="dialog" @onclick:stopPropagation="true">
+            <!-- Header -->
+            <div class="dlg-header">
+                @if (Title is not null)
+                {
+                    <h2 class="dlg-title">@Title</h2>
+                }
+                <button class="dlg-close" @onclick="() => OnClose.InvokeAsync()" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            @if (Meta is not null)
+            {
+                <div class="dlg-meta">
+                    @Meta
+                </div>
+            }
+            <!-- Body (scrollable) -->
+            <div class="dlg-body">
+                @ChildContent
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public RenderFragment? Title { get; set; }
+    [Parameter] public RenderFragment? Meta { get; set; }
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnClose { get; set; } 
+    [Parameter] public bool Show { get; set; }
+
+    private async Task OnBackdropClick()
+    {
+        await OnClose.InvokeAsync();
+    }
+}

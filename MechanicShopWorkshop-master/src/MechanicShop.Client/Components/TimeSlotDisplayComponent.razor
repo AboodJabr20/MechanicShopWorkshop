@@ -1,0 +1,45 @@
+@using System.Globalization
+
+@{
+    var start = StartAt.ToLocalTime();
+    var end = EndAt.ToLocalTime();
+}
+
+<div class="ts-slot-badge">
+    <span class="ts-date">@start.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</span>
+    <span class="ts-pill">@start.ToString("HH:mm", CultureInfo.InvariantCulture)</span>
+    <span class="ts-arrow">→</span>
+    <span class="ts-pill">@end.ToString("HH:mm", CultureInfo.InvariantCulture)</span>
+</div>
+
+<style>
+    .ts-slot-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+    }
+    .ts-date {
+        color: #94a3b8;
+        font-weight: 600;
+    }
+    .ts-pill {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 6px;
+        padding: 0.1rem 0.45rem;
+        color: #e2e8f0;
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+    .ts-arrow {
+        color: #475569;
+        font-size: 0.75rem;
+    }
+</style>
+
+@code {
+    [Parameter, EditorRequired] public DateTimeOffset StartAt { get; set; }
+    [Parameter, EditorRequired] public DateTimeOffset EndAt { get; set; }
+}

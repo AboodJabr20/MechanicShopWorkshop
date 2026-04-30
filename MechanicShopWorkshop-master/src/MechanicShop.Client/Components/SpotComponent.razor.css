@@ -1,0 +1,67 @@
+/* ─── Spot Badge ─────────────────────────────────────────────── */
+.spot-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: 1px solid;
+}
+
+.spot-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.spot-label {
+    white-space: nowrap;
+}
+
+/* Spot A — Blue */
+.spot-a {
+    background: rgba(59,130,246,0.12);
+    border-color: rgba(59,130,246,0.3);
+    color: #60a5fa;
+}
+.spot-a .spot-dot {
+    background: #3b82f6;
+    box-shadow: 0 0 7px rgba(59,130,246,0.8);
+}
+
+/* Spot B — Red */
+.spot-b {
+    background: rgba(239,68,68,0.12);
+    border-color: rgba(239,68,68,0.3);
+    color: #f87171;
+}
+.spot-b .spot-dot {
+    background: #ef4444;
+    box-shadow: 0 0 7px rgba(239,68,68,0.8);
+}
+
+/* Spot C — Green */
+.spot-c {
+    background: rgba(34,197,94,0.12);
+    border-color: rgba(34,197,94,0.3);
+    color: #4ade80;
+}
+.spot-c .spot-dot {
+    background: #22c55e;
+    box-shadow: 0 0 7px rgba(34,197,94,0.8);
+}
+
+/* Spot D — Amber */
+.spot-d {
+    background: rgba(251,191,36,0.12);
+    border-color: rgba(251,191,36,0.3);
+    color: #fbbf24;
+}
+.spot-d .spot-dot {
+    background: #f59e0b;
+    box-shadow: 0 0 7px rgba(251,191,36,0.8);
+}

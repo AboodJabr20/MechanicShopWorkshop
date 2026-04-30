@@ -1,0 +1,239 @@
+@page "/workorder-details/{WorkOrderId:guid}"
+@attribute [Authorize]
+@using System.Globalization
+
+@if (WorkOrder is null)
+{
+    <div style="display:flex; justify-content:center; align-items:center; min-height:60vh;">
+        <div class="spinner-border" role="status" style="width:3rem; height:3rem; color:#f97316;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
+else
+{
+    <div class="wo-details-page">
+
+        <!-- ── Back Navigation ── -->
+        <div class="wo-nav-bar">
+            <a class="wo-nav-btn" href="/schedules">
+                <i class="bi bi-calendar-week"></i> Schedule
+            </a>
+            <a class="wo-nav-btn wo-nav-btn-primary" href="/workorders">
+                <i class="bi bi-list-ul"></i> All Work Orders
+            </a>
+        </div>
+
+        <!-- ── Page Header ── -->
+        <div class="wo-page-header">
+            <div class="wo-page-header-left">
+                <div class="wo-header-icon">
+                    <i class="bi bi-clipboard2-pulse-fill"></i>
+                </div>
+                <div>
+                    <h1 class="wo-page-title">Job Details</h1>
+                    <div class="wo-page-subtitle">Work Order #@WorkOrder.WorkOrderId.ToString()[..8].ToUpper()</div>
+                </div>
+            </div>
+            <div class="wo-status-badge @GetStateClass(WorkOrder.State)">
+                <i class="bi @GetStateIcon(WorkOrder.State)"></i>
+                @WorkOrder.State
+            </div>
+        </div>
+
+        <!-- ── Quick Stats Row ── -->
+        <div class="wo-stats-row">
+            <div class="wo-stat-card">
+                <div class="wo-stat-icon" style="background:rgba(99,102,241,0.15); color:#818cf8;">
+                    <i class="bi bi-clock-fill"></i>
+                </div>
+                <div>
+                    <div class="wo-stat-label">Scheduled</div>
+                    <div class="wo-stat-value">@WorkOrder.StartAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture)</div>
+                </div>
+            </div>
+            <div class="wo-stat-card">
+                <div class="wo-stat-icon" style="background:rgba(249,115,22,0.15); color:#fb923c;">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div>
+                    <div class="wo-stat-label">Duration</div>
+                    <div class="wo-stat-value">@TimeSpan.FromMinutes(WorkOrder.TotalDurationInMins).Humanize(precision:2, maxUnit:Humanizer.Localisation.TimeUnit.Hour, minUnit:Humanizer.Localisation.TimeUnit.Minute)</div>
+                </div>
+            </div>
+            <div class="wo-stat-card">
+                <div class="wo-stat-icon" style="background:rgba(16,185,129,0.15); color:#34d399;">
+                    <i class="bi bi-person-fill-gear"></i>
+                </div>
+                <div>
+                    <div class="wo-stat-label">Assigned Labor</div>
+                    <div class="wo-stat-value">@WorkOrder.Labor!.Name</div>
+                </div>
+            </div>
+            <div class="wo-stat-card">
+                <div class="wo-stat-icon" style="background:rgba(239,68,68,0.15); color:#f87171;">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <div>
+                    <div class="wo-stat-label">Spot</div>
+                    <div class="wo-stat-value">@WorkOrder.Spot</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Main Content Grid ── -->
+        <div class="wo-content-grid">
+
+            <!-- Vehicle Card -->
+            <div class="wo-card">
+                <div class="wo-card-header">
+                    <i class="bi bi-car-front-fill"></i> Vehicle Information
+                </div>
+                <div class="wo-card-body wo-vehicle-body">
+                    <div class="wo-vehicle-icon">
+                        <i class="bi bi-car-front-fill"></i>
+                    </div>
+                    <div class="wo-vehicle-grid">
+                        <div class="wo-vehicle-cell">
+                            <span class="wo-vehicle-label">Make</span>
+                            <span class="wo-vehicle-value">@WorkOrder.Vehicle!.Make</span>
+                        </div>
+                        <div class="wo-vehicle-cell">
+                            <span class="wo-vehicle-label">Model</span>
+                            <span class="wo-vehicle-value">@WorkOrder.Vehicle.Model</span>
+                        </div>
+                        <div class="wo-vehicle-cell">
+                            <span class="wo-vehicle-label">Year</span>
+                            <span class="wo-vehicle-value">@WorkOrder.Vehicle.Year</span>
+                        </div>
+                        <div class="wo-vehicle-cell">
+                            <span class="wo-vehicle-label">License Plate</span>
+                            <span class="wo-vehicle-value wo-plate">@WorkOrder.Vehicle.LicensePlate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Repair Tasks Card -->
+            <div class="wo-card wo-tasks-card">
+                <div class="wo-card-header">
+                    <i class="bi bi-tools"></i> Repair Tasks & Parts
+                </div>
+                <div class="wo-card-body">
+                    @foreach (var task in WorkOrder.RepairTasks)
+                    {
+                        <div class="wo-task-block">
+                            <div class="wo-task-header">
+                                <div style="display:flex; align-items:center; gap:0.6rem;">
+                                    <div class="wo-task-dot"></div>
+                                    <span class="wo-task-name">@task.Name</span>
+                                </div>
+                                <span class="wo-task-labor-badge">
+                                    <i class="bi bi-currency-dollar"></i> Labor @task.LaborCost.ToString("C", CultureInfo.GetCultureInfo("en-US"))
+                                </span>
+                            </div>
+
+                            @if (task.Parts.Any())
+                            {
+                                <div class="wo-parts-table-wrap">
+                                    <table class="wo-parts-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Part</th>
+                                                <th>Unit Cost</th>
+                                                <th>Qty</th>
+                                                <th class="text-end">Subtotal</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var part in task.Parts)
+                                            {
+                                                <tr>
+                                                    <td>@part.Name</td>
+                                                    <td>@part.Cost.ToString("C", CultureInfo.GetCultureInfo("en-US"))</td>
+                                                    <td>× @part.Quantity</td>
+                                                    <td class="text-end wo-subtotal">@((part.Cost * part.Quantity).ToString("C", CultureInfo.GetCultureInfo("en-US")))</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="wo-no-parts">
+                                    <i class="bi bi-box-seam"></i> No parts required for this task
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Cost Summary ── -->
+        <div class="wo-cost-summary">
+            <div class="wo-card">
+                <div class="wo-card-header">
+                    <i class="bi bi-receipt-cutoff"></i> Cost Summary
+                </div>
+                <div class="wo-card-body">
+                    <div class="wo-cost-rows">
+                        <div class="wo-cost-row">
+                            <span class="wo-cost-label"><i class="bi bi-person-fill"></i> Total Labor</span>
+                            <span class="wo-cost-amount">@WorkOrder.TotalLaborCost.ToString("C", CultureInfo.GetCultureInfo("en-US"))</span>
+                        </div>
+                        <div class="wo-cost-row">
+                            <span class="wo-cost-label"><i class="bi bi-gear-fill"></i> Total Parts</span>
+                            <span class="wo-cost-amount">@WorkOrder.TotalPartCost.ToString("C", CultureInfo.GetCultureInfo("en-US"))</span>
+                        </div>
+                        <div class="wo-cost-row wo-cost-total">
+                            <span class="wo-cost-label">Grand Total</span>
+                            <span class="wo-cost-grand">@WorkOrder.TotalCost.ToString("C", CultureInfo.GetCultureInfo("en-US"))</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+}
+
+@code {
+    [Inject] private ServiceApi serviceApi { get; set; } = default!;
+    [Inject] private NavigationManager navigationManager { get; set; } = default!;
+
+    [Parameter] public Guid WorkOrderId { get; set; }
+
+    private WorkOrderModel? WorkOrder;
+
+    private bool InProgress => WorkOrder?.State == WorkOrderState.InProgress;
+    private bool IsComplete => WorkOrder?.State == WorkOrderState.Completed;
+    private bool IsScheduled => WorkOrder?.State == WorkOrderState.Scheduled;
+    private bool IsCancelled => WorkOrder?.State == WorkOrderState.Cancelled;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var workOrderResult = await serviceApi.GetWorkOrderByIdAsync(WorkOrderId);
+        if (workOrderResult.IsSuccess)
+            WorkOrder = workOrderResult.Data;
+    }
+
+    private string GetStateClass(WorkOrderState state) => state switch
+    {
+        WorkOrderState.Scheduled  => "wo-state-scheduled",
+        WorkOrderState.InProgress => "wo-state-inprogress",
+        WorkOrderState.Completed  => "wo-state-completed",
+        WorkOrderState.Cancelled  => "wo-state-cancelled",
+        _ => ""
+    };
+
+    private string GetStateIcon(WorkOrderState state) => state switch
+    {
+        WorkOrderState.Scheduled  => "bi-calendar-check",
+        WorkOrderState.InProgress => "bi-play-circle-fill",
+        WorkOrderState.Completed  => "bi-check-circle-fill",
+        WorkOrderState.Cancelled  => "bi-x-circle-fill",
+        _ => "bi-question-circle"
+    };
+}

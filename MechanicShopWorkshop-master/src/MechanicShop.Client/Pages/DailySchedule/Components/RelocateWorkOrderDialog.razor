@@ -1,0 +1,109 @@
+<div>
+    <EditForm Model="@relocationModel" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger small" />
+
+        <div style="font-size:0.8rem; font-weight:700; color:#f97316; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:0.4rem;">
+            <i class="bi bi-calendar-event-fill"></i> Schedule
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label style="display:block; font-size:0.82rem; font-weight:600; color:#94a3b8; margin-bottom:0.35rem;">New Date</label>
+                <InputDate @bind-Value="_localDate" style="width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.55rem 0.9rem; color:#e2e8f0; font-size:0.85rem; font-weight:500;" />
+            </div>
+            <div class="col-md-6">
+                <label style="display:block; font-size:0.82rem; font-weight:600; color:#94a3b8; margin-bottom:0.35rem;">New Time</label>
+                <InputSelect style="width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.55rem 0.9rem; color:#e2e8f0; font-size:0.85rem; font-weight:500; font-family:inherit;" @bind-Value="_localTime">
+                    @foreach (var time in TimeOptions)
+                    {
+                        <option value="@time" style="background:#1a1d2e;">@time.ToString(@"hh\:mm")</option>
+                    }
+                </InputSelect>
+            </div>
+        </div>
+
+        <div style="font-size:0.8rem; font-weight:700; color:#f97316; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.5px; display:flex; align-items:center; gap:0.4rem;">
+            <i class="bi bi-geo-alt-fill"></i> Location
+        </div>
+
+        <div style="margin-bottom:1.5rem;">
+            <label style="display:block; font-size:0.82rem; font-weight:600; color:#94a3b8; margin-bottom:0.35rem;">New Spot</label>
+            <InputSelect style="width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:0.55rem 0.9rem; color:#e2e8f0; font-size:0.85rem; font-weight:500; font-family:inherit;" id="spot" @bind-Value="relocationModel!.NewSpot">
+                @foreach (Spot spot in Enum.GetValues(typeof(Spot)))
+                {
+                    <option value="@spot" style="background:#1a1d2e;">@spot</option>
+                }
+            </InputSelect>
+        </div>
+
+        @if (errorMessage != null)
+        {
+            <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; padding:0.6rem 0.9rem; border-radius:10px; font-size:0.82rem; display:flex; align-items:flex-start; gap:0.45rem; margin-bottom:1rem;">
+                <i class="bi bi-exclamation-triangle-fill" style="margin-top:2px;"></i>
+                <div>@errorMessage</div>
+            </div>
+        }
+
+        <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.75rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);">
+            <button type="button" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1.3rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid rgba(255,255,255,0.1);" @onclick="Cancel">
+                <i class="bi bi-x-lg"></i> Cancel
+            </button>
+            <button type="submit" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1.3rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:linear-gradient(135deg,#f97316,#ef4444); color:#fff; border:none; box-shadow:0 4px 15px rgba(249,115,22,0.4);">
+                <i class="bi bi-arrow-left-right"></i> Relocate
+            </button>
+        </div>
+    </EditForm>
+</div>
+@code {
+    [Inject] public ServiceApi _serviceApi { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Guid WorkOrderId { get; set; }
+
+    [Parameter, EditorRequired] public DateTimeOffset StartAt { get; set; }
+    [Parameter, EditorRequired] public Spot CurrentSpot { get; set; }
+
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private DateTime _localDate;
+    private TimeSpan _localTime;
+
+    private string? errorMessage;
+
+    private RelocateWorkOrderRequest? relocationModel;
+
+
+    protected override void OnInitialized()
+    {
+        _localDate = StartAt.LocalDateTime.Date;
+        _localTime = StartAt.LocalDateTime.TimeOfDay;
+
+        relocationModel = new RelocateWorkOrderRequest
+        {
+            NewStartAtUtc = StartAt, // temp
+            NewSpot = CurrentSpot
+        };
+    } 
+
+    private static List<TimeSpan> TimeOptions =>
+    Enumerable.Range(0, 96).Select(i => TimeSpan.FromMinutes(i * 15)).ToList();
+
+    private async Task Save()
+    {
+        var local = _localDate + _localTime;
+        var offset = TimeZoneInfo.Local.GetUtcOffset(local);
+        relocationModel!.NewStartAtUtc = new DateTimeOffset(local, offset);
+
+        var result = await _serviceApi.RelocateWorkOrderAsync(WorkOrderId, relocationModel);
+
+        if (result.IsSuccess)
+            await OnChange.InvokeAsync();
+        else
+            errorMessage = result.FirstErrorMessage;
+    }
+
+    private async Task Cancel()
+    {
+        await OnChange.InvokeAsync(null);
+    }
+}

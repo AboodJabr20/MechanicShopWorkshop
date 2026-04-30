@@ -1,0 +1,253 @@
+/* ============================================================
+   MainLayout Styles — Mechanic Shop Premium UI
+   ============================================================ */
+
+/* ─── App Shell ─────────────────────────────────────────────── */
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #0f1117;
+}
+
+/* ─── Header ─────────────────────────────────────────────────── */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: rgba(15, 17, 23, 0.85);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 32px rgba(0, 0, 0, 0.4);
+}
+
+.header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+/* ─── Brand ──────────────────────────────────────────────────── */
+.brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.brand-icon-wrap {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.45);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.brand-link:hover .brand-icon-wrap {
+    transform: rotate(-8deg) scale(1.08);
+    box-shadow: 0 0 24px rgba(249, 115, 22, 0.65);
+}
+
+.brand-name {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: -0.3px;
+}
+
+.brand-accent {
+    color: #f97316;
+}
+
+/* ─── Nav ────────────────────────────────────────────────────── */
+.main-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 0.3rem;
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 0.32rem;
+    backdrop-filter: blur(12px);
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: 12px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+    transition: background 0.22s, color 0.22s, box-shadow 0.22s, transform 0.15s;
+    white-space: nowrap;
+    position: relative;
+    border: 1px solid transparent;
+}
+
+.nav-item:hover {
+    background: rgba(249,115,22,0.12);
+    color: #fb923c;
+    border-color: rgba(249,115,22,0.2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(249,115,22,0.15);
+}
+
+.nav-item.active {
+    background: linear-gradient(135deg,
+        rgba(249,115,22,0.25) 0%,
+        rgba(239,68,68,0.18) 100%);
+    color: #f97316;
+    border-color: rgba(249,115,22,0.35);
+    box-shadow: 0 4px 18px rgba(249,115,22,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.nav-item.active .nav-icon {
+    filter: drop-shadow(0 0 6px rgba(249,115,22,0.9));
+    color: #f97316;
+}
+
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(249,115,22,0.08), rgba(239,68,68,0.05));
+    pointer-events: none;
+}
+
+.nav-icon {
+    font-size: 1.05rem;
+    transition: filter 0.22s, color 0.22s;
+}
+
+
+/* ─── Auth Area ──────────────────────────────────────────────── */
+.auth-area {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.user-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 40px;
+    padding: 0.3rem 0.9rem 0.3rem 0.45rem;
+}
+
+.user-avatar {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.85rem;
+}
+
+.user-name {
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.logout-btn {
+    color: #64748b;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    display: flex;
+    align-items: center;
+    margin-left: 0.3rem;
+}
+
+.logout-btn:hover {
+    color: #ef4444;
+}
+
+.login-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 1.1rem;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+}
+
+.login-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    color: #fff;
+}
+
+/* ─── Main Content ───────────────────────────────────────────── */
+.app-main {
+    flex: 1;
+    width: 100%;
+    box-sizing: border-box;
+    /* Pages that need a container use .page-container */
+}
+
+/* Inner container used by non-hero pages */
+.page-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .header-inner {
+        gap: 0.75rem;
+        padding: 0 1rem;
+    }
+
+    .nav-item span {
+        display: none;
+    }
+
+    .nav-item {
+        padding: 0.45rem 0.6rem;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .brand-name {
+        font-size: 1rem;
+    }
+}

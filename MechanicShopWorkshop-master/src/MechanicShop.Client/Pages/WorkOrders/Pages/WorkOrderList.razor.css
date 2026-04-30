@@ -1,0 +1,353 @@
+/* ================================================================
+   WorkOrderList — Premium Dark UI
+   ================================================================ */
+
+.wol-page {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+}
+
+/* ── Header ── */
+.wol-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.wol-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.wol-header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba(249,115,22,0.35);
+}
+
+.wol-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #f1f5f9;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.wol-subtitle {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin: 0.15rem 0 0;
+}
+
+/* ── Filter Card ── */
+.wol-filter-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.wol-filter-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #f97316;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.wol-filter-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+}
+
+.wol-filter-group {
+    flex: 1;
+    min-width: 160px;
+}
+
+.wol-filter-field-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 0.3rem;
+}
+
+.wol-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 0.52rem 0.85rem;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.wol-input:focus {
+    outline: none;
+    border-color: rgba(249,115,22,0.4);
+    box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+}
+
+select.wol-input option {
+    background: #1a1d2e;
+}
+
+.wol-filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+    padding-bottom: 0;
+}
+
+.wol-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.52rem 1.1rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.wol-btn-primary {
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(249,115,22,0.35);
+}
+
+.wol-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(249,115,22,0.5);
+}
+
+.wol-btn-ghost {
+    background: rgba(255,255,255,0.05);
+    color: #94a3b8;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.wol-btn-ghost:hover {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+}
+
+/* ── Loading / Empty ── */
+.wol-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 4rem;
+}
+
+.wol-loading-text {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.wol-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #64748b;
+}
+
+.wol-empty-icon {
+    font-size: 3rem;
+    color: #334155;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.wol-empty h3 {
+    color: #475569;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
+
+/* ── Table ── */
+.wol-table-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.wol-table-wrap {
+    overflow-x: auto;
+}
+
+.wol-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.wol-table thead tr {
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.wol-table thead th {
+    padding: 0.9rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.wol-table thead th:hover {
+    color: #f97316;
+}
+
+.wol-table tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+}
+
+.wol-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.wol-table tbody tr:hover {
+    background: rgba(255,255,255,0.025);
+}
+
+.wol-table tbody td {
+    padding: 0.85rem 1rem;
+    color: #cbd5e1;
+    vertical-align: middle;
+}
+
+/* ── Cell Styles ── */
+.wol-vehicle-main {
+    font-weight: 700;
+    color: #e2e8f0;
+    font-size: 0.88rem;
+}
+
+.wol-vehicle-sub {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 0.1rem;
+}
+
+.wol-customer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.wol-customer-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.wol-spot-badge {
+    display: inline-block;
+    background: rgba(99,102,241,0.12);
+    color: #818cf8;
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 6px;
+    padding: 0.18rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.wol-labor {
+    font-size: 0.82rem;
+    color: #94a3b8;
+}
+
+.wol-tasks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+/* ── Actions ── */
+.wol-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+}
+
+.wol-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #94a3b8;
+    font-size: 0.95rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.18s;
+}
+
+.wol-action-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: #f1f5f9;
+    transform: translateY(-1px);
+}
+
+.wol-action-btn-primary {
+    background: rgba(249,115,22,0.1);
+    border-color: rgba(249,115,22,0.3);
+    color: #fb923c;
+}
+
+.wol-action-btn-primary:hover {
+    background: rgba(249,115,22,0.2);
+    color: #f97316;
+}
+
+/* ── Pagination ── */
+.wol-paginator-wrap {
+    display: flex;
+    justify-content: center;
+}

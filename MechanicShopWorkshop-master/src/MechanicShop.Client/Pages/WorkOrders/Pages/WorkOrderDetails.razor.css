@@ -1,0 +1,429 @@
+/* ================================================================
+   WorkOrderDetails — Premium Dark UI
+   ================================================================ */
+
+.wo-details-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+}
+
+/* ── Nav Bar ── */
+.wo-nav-bar {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.wo-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: rgba(255,255,255,0.05);
+    color: #94a3b8;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.2s;
+}
+
+.wo-nav-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+}
+
+.wo-nav-btn-primary {
+    background: rgba(249,115,22,0.1);
+    border-color: rgba(249,115,22,0.3);
+    color: #fb923c;
+}
+
+.wo-nav-btn-primary:hover {
+    background: rgba(249,115,22,0.2);
+    color: #f97316;
+}
+
+/* ── Page Header ── */
+.wo-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.wo-page-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.wo-header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba(249,115,22,0.4);
+}
+
+.wo-page-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #f1f5f9;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.wo-page-subtitle {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-top: 0.15rem;
+}
+
+/* ── Status Badge ── */
+.wo-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.wo-state-scheduled  { background:rgba(99,102,241,0.15); color:#818cf8; border:1px solid rgba(99,102,241,0.3); }
+.wo-state-inprogress { background:rgba(249,115,22,0.15); color:#fb923c; border:1px solid rgba(249,115,22,0.3); }
+.wo-state-completed  { background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); }
+.wo-state-cancelled  { background:rgba(239,68,68,0.12);  color:#f87171; border:1px solid rgba(239,68,68,0.25); }
+
+/* ── Stats Row ── */
+.wo-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.wo-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    transition: all 0.2s;
+}
+
+.wo-stat-card:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+}
+
+.wo-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.wo-stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.wo-stat-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-top: 0.1rem;
+}
+
+/* ── Cards ── */
+.wo-content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.wo-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.wo-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.25rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #f97316;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(249,115,22,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.wo-card-body {
+    padding: 1.25rem;
+}
+
+/* ── Vehicle ── */
+.wo-vehicle-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.wo-vehicle-icon {
+    font-size: 5rem;
+    color: rgba(249,115,22,0.4);
+    text-align: center;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.wo-vehicle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.wo-vehicle-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 0.7rem 0.5rem;
+}
+
+.wo-vehicle-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.wo-vehicle-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-top: 0.2rem;
+}
+
+.wo-plate {
+    font-family: monospace;
+    font-size: 0.95rem;
+    color: #f97316;
+    background: rgba(249,115,22,0.08);
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    margin-top: 0.2rem;
+}
+
+/* ── Tasks ── */
+.wo-task-block {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.wo-task-block:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.wo-task-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.wo-task-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    flex-shrink: 0;
+}
+
+.wo-task-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #e2e8f0;
+}
+
+.wo-task-labor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: rgba(99,102,241,0.12);
+    color: #818cf8;
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 99px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+/* ── Parts Table ── */
+.wo-parts-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+}
+
+.wo-parts-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+}
+
+.wo-parts-table thead tr {
+    background: rgba(255,255,255,0.04);
+}
+
+.wo-parts-table thead th {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.wo-parts-table tbody td {
+    padding: 0.55rem 0.85rem;
+    color: #cbd5e1;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.wo-parts-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.wo-parts-table tbody tr:hover td {
+    background: rgba(255,255,255,0.02);
+}
+
+.wo-subtotal {
+    font-weight: 700;
+    color: #34d399 !important;
+}
+
+.wo-no-parts {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: #475569;
+    padding: 0.5rem 0;
+    font-style: italic;
+}
+
+/* ── Cost Summary ── */
+.wo-cost-summary .wo-card-body {
+    padding: 1rem 1.25rem;
+}
+
+.wo-cost-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.wo-cost-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0.85rem;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.02);
+}
+
+.wo-cost-total {
+    background: rgba(249,115,22,0.06);
+    border: 1px solid rgba(249,115,22,0.2);
+    margin-top: 0.4rem;
+    padding: 0.75rem 0.85rem;
+}
+
+.wo-cost-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.wo-cost-amount {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.wo-cost-grand {
+    font-size: 1.15rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .wo-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wo-stats-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .wo-stats-row {
+        grid-template-columns: 1fr;
+    }
+}

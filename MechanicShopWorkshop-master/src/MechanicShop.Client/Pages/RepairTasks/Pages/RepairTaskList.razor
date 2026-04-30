@@ -1,0 +1,408 @@
+@page "/repair-tasks"
+@attribute [Authorize]
+@using System.Globalization
+
+<div class="svc-page">
+
+    <!-- Header -->
+    <div class="svc-header">
+        <div class="svc-header-left">
+            <div class="svc-header-icon"><i class="bi bi-tools"></i></div>
+            <div>
+                <h1 class="svc-title">Services</h1>
+                <p class="svc-subtitle">Manage repair tasks and track costs</p>
+            </div>
+        </div>
+        <button class="svc-btn svc-btn-primary" @onclick="ShowCreateModal">
+            <i class="bi bi-plus-lg"></i> New Task
+        </button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="svc-filter-bar">
+        <div class="svc-search-wrap">
+            <i class="bi bi-search svc-search-icon"></i>
+            <input type="text" class="svc-search-input" placeholder="Search tasks or parts…"
+                @bind="searchTerm" @oninput="OnSearchChanged" />
+        </div>
+        <select class="svc-select" @bind="sortBy" @bind:after="ApplyFilters">
+            <option value="name">Sort: Name</option>
+            <option value="cost">Sort: Total Cost</option>
+            <option value="duration">Sort: Duration</option>
+            <option value="labor">Sort: Labor Cost</option>
+        </select>
+        <div class="svc-sort-btns">
+            <button class="svc-sort-btn @(sortAscending ? "active" : "")" @onclick='() => SetSortDirection(true)'>
+                <i class="bi bi-sort-up"></i>
+            </button>
+            <button class="svc-sort-btn @(!sortAscending ? "active" : "")" @onclick='() => SetSortDirection(false)'>
+                <i class="bi bi-sort-down"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Cards Grid -->
+    @if (filteredTasks.Any())
+    {
+        <div class="svc-grid">
+            @foreach (var task in filteredTasks)
+            {
+                <div class="svc-card">
+                    <div class="svc-card-top">
+                        <div class="svc-card-emoji">@GetTaskEmoji(task.Name)</div>
+                        <div class="svc-card-actions-top">
+                            <button class="svc-icon-btn" title="Edit" @onclick="() => ShowEditModal(task)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="svc-icon-btn svc-icon-btn-danger" title="Delete" @onclick="() => ShowDeleteConfirm(task)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <h3 class="svc-card-name">@task.Name</h3>
+                    <div class="svc-card-meta">
+                        <span><i class="bi bi-clock"></i> @TimeSpan.FromMinutes((int)task.EstimatedDurationInMins).ToString(@"h\h\ m\m")</span>
+                        <span><i class="bi bi-gear"></i> @task.Parts.Count parts</span>
+                    </div>
+                    <div class="svc-card-costs">
+                        <div class="svc-cost-item">
+                            <span class="svc-cost-label">Labor</span>
+                            <span class="svc-cost-val">@task.LaborCost.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</span>
+                        </div>
+                        <div class="svc-cost-divider"></div>
+                        <div class="svc-cost-item svc-cost-total">
+                            <span class="svc-cost-label">Total</span>
+                            <span class="svc-cost-val svc-cost-grand">@task.TotalCost.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</span>
+                        </div>
+                    </div>
+                    @if (task.Parts.Any())
+                    {
+                        <div class="svc-parts-list">
+                            @foreach (var part in task.Parts.Take(3))
+                            {
+                                <div class="svc-part-row">
+                                    <span class="svc-part-name">@part.Name</span>
+                                    <span class="svc-part-cost">@part.Quantity × $@part.Cost</span>
+                                </div>
+                            }
+                            @if (task.Parts.Count > 3)
+                            {
+                                <div class="svc-parts-more">+@(task.Parts.Count - 3) more</div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="svc-empty">
+            <i class="bi bi-search svc-empty-icon"></i>
+            <h3>No tasks found</h3>
+            <p>@(string.IsNullOrEmpty(searchTerm) ? "Create your first repair task." : "Try adjusting your search.")</p>
+            @if (string.IsNullOrEmpty(searchTerm))
+            {
+                <button class="svc-btn svc-btn-primary" @onclick="ShowCreateModal">
+                    <i class="bi bi-plus-lg"></i> Create Task
+                </button>
+            }
+        </div>
+    }
+</div>
+
+<!-- Create / Edit Dialog -->
+<TemplatedDialog Show="_showDialog" OnClose="HideDialog" Title="_dialogTitle">
+    <EditForm Model="@(isEditMode ? (object)updateTaskRequest : newTaskRequest)" OnValidSubmit="SaveTask">
+        <ObjectGraphDataAnnotationsValidator />
+
+        <!-- Task Info -->
+        <div style="font-size:0.78rem;font-weight:700;color:#f97316;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem;">
+            <i class="bi bi-clipboard2-fill"></i> Task Information
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <label class="wo-label">Task Name <span style="color:#f87171;">*</span></label>
+                @if (!isEditMode)
+                {
+                    <InputText class="wo-input" @bind-Value="newTaskRequest.Name" placeholder="e.g. Oil Change" />
+                    <ValidationMessage For="@(() => newTaskRequest.Name)" class="text-danger small mt-1" />
+                }
+                else
+                {
+                    <InputText class="wo-input" @bind-Value="updateTaskRequest.Name" placeholder="e.g. Oil Change" />
+                    <ValidationMessage For="@(() => updateTaskRequest.Name)" class="text-danger small mt-1" />
+                }
+            </div>
+            <div class="col-md-6">
+                <label class="wo-label">Labor Cost ($) <span style="color:#f87171;">*</span></label>
+                @if (!isEditMode)
+                {
+                    <InputNumber class="wo-input" @bind-Value="newTaskRequest.LaborCost" />
+                    <ValidationMessage For="@(() => newTaskRequest.LaborCost)" class="text-danger small mt-1" />
+                }
+                else
+                {
+                    <InputNumber class="wo-input" @bind-Value="updateTaskRequest.LaborCost" />
+                    <ValidationMessage For="@(() => updateTaskRequest.LaborCost)" class="text-danger small mt-1" />
+                }
+            </div>
+            <div class="col-md-6">
+                <label class="wo-label">Duration <span style="color:#f87171;">*</span></label>
+                @if (!isEditMode)
+                {
+                    <InputSelect class="wo-input" @bind-Value="newTaskRequest.EstimatedDurationInMins">
+                        <option value="">-- Select --</option>
+                        @foreach (var v in Enum.GetValues<RepairDurationInMinutes>()) { <option value="@v">@v mins</option> }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => newTaskRequest.EstimatedDurationInMins)" class="text-danger small mt-1" />
+                }
+                else
+                {
+                    <InputSelect class="wo-input" @bind-Value="updateTaskRequest.EstimatedDurationInMins">
+                        <option value="">-- Select --</option>
+                        @foreach (var v in Enum.GetValues<RepairDurationInMinutes>()) { <option value="@v">@v mins</option> }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => updateTaskRequest.EstimatedDurationInMins)" class="text-danger small mt-1" />
+                }
+            </div>
+        </div>
+
+        <!-- Parts -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
+            <div style="font-size:0.78rem;font-weight:700;color:#f97316;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:.4rem;">
+                <i class="bi bi-gear-fill"></i> Parts Required
+            </div>
+            <button type="button" class="wo-btn wo-btn-cancel" style="padding:.35rem .8rem;font-size:.78rem;" @onclick="AddPart">
+                <i class="bi bi-plus"></i> Add Part
+            </button>
+        </div>
+
+        @{
+            var parts = isEditMode ? updateTaskRequest.Parts.Cast<object>().ToList() : newTaskRequest.Parts.Cast<object>().ToList();
+            var partCount = parts.Count;
+        }
+
+        @if (partCount > 0)
+        {
+            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;margin-bottom:1rem;">
+                <div style="display:grid;grid-template-columns:1fr 100px 80px 36px;gap:.5rem;padding:.5rem .75rem;font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.05);">
+                    <span>Part Name</span><span>Cost</span><span>Qty</span><span></span>
+                </div>
+                @for (int i = 0; i < partCount; i++)
+                {
+                    var idx = i;
+                    <div style="display:grid;grid-template-columns:1fr 100px 80px 36px;gap:.5rem;padding:.4rem .75rem;border-bottom:1px solid rgba(255,255,255,0.04);">
+                        @if (!isEditMode)
+                        {
+                            <InputText class="wo-input" style="padding:.35rem .6rem;" @bind-Value="newTaskRequest.Parts[idx].Name" placeholder="Name" />
+                            <InputNumber class="wo-input" style="padding:.35rem .6rem;" @bind-Value="newTaskRequest.Parts[idx].Cost" />
+                            <InputNumber class="wo-input" style="padding:.35rem .6rem;" @bind-Value="newTaskRequest.Parts[idx].Quantity" />
+                        }
+                        else
+                        {
+                            <InputText class="wo-input" style="padding:.35rem .6rem;" @bind-Value="updateTaskRequest.Parts[idx].Name" placeholder="Name" />
+                            <InputNumber class="wo-input" style="padding:.35rem .6rem;" @bind-Value="updateTaskRequest.Parts[idx].Cost" />
+                            <InputNumber class="wo-input" style="padding:.35rem .6rem;" @bind-Value="updateTaskRequest.Parts[idx].Quantity" />
+                        }
+                        <button type="button" @onclick="() => RemovePart(idx)"
+                            style="width:32px;height:32px;border-radius:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#f87171;cursor:pointer;display:flex;align-items:center;justify-content:center;"
+                            disabled="@(partCount <= 1)">
+                            <i class="bi bi-trash3" style="font-size:.8rem;"></i>
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="wo-error" style="margin-bottom:.75rem;">
+                <i class="bi bi-exclamation-triangle-fill" style="margin-top:2px;"></i>
+                <div>@errorMessage</div>
+            </div>
+        }
+
+        <div class="wo-form-footer">
+            <button type="button" class="wo-btn wo-btn-cancel" @onclick="HideDialog">
+                <i class="bi bi-x-lg"></i> Cancel
+            </button>
+            <button type="submit" class="wo-btn wo-btn-save">
+                <i class="bi @(isEditMode ? "bi-check-lg" : "bi-plus-lg")"></i>
+                @(isEditMode ? "Update Task" : "Create Task")
+            </button>
+        </div>
+    </EditForm>
+</TemplatedDialog>
+
+<!-- Delete Confirmation -->
+@if (_showDeleteConfirm && _deleteTask is not null)
+{
+    <div style="position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);" @onclick="CancelDelete">
+        <div style="background:#181b2e;border:1px solid rgba(239,68,68,0.2);border-radius:20px;padding:2rem;max-width:400px;width:90%;box-shadow:0 24px 80px rgba(0,0,0,0.6);" @onclick:stopPropagation="true">
+            <div style="display:flex;justify-content:center;margin-bottom:1.25rem;">
+                <div style="width:52px;height:52px;border-radius:14px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);display:flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-trash3-fill" style="font-size:1.4rem;color:#f87171;"></i>
+                </div>
+            </div>
+            <h3 style="text-align:center;font-size:1.05rem;font-weight:800;color:#f1f5f9;margin-bottom:.4rem;">Delete Repair Task?</h3>
+            <p style="text-align:center;font-size:.82rem;color:#64748b;margin-bottom:1.25rem;">This cannot be undone.</p>
+            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:.85rem;margin-bottom:1.25rem;">
+                <div style="font-weight:700;color:#e2e8f0;margin-bottom:.3rem;">@_deleteTask.Name</div>
+                <div style="font-size:.78rem;color:#64748b;">@_deleteTask.Parts.Count parts · @_deleteTask.TotalCost.ToString("C2", CultureInfo.GetCultureInfo("en-US")) total</div>
+            </div>
+            <div style="display:flex;gap:.75rem;">
+                <button style="flex:1;padding:.6rem;border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;background:rgba(255,255,255,0.05);color:#cbd5e1;border:1px solid rgba(255,255,255,0.1);" @onclick="CancelDelete">Cancel</button>
+                <button style="flex:1;padding:.6rem;border-radius:10px;font-size:.85rem;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none;box-shadow:0 4px 14px rgba(239,68,68,0.4);" @onclick="ConfirmDelete">
+                    <i class="bi bi-trash3-fill" style="margin-right:.3rem;"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] private ServiceApi serviceApi { get; set; } = default!;
+
+    private List<RepairTaskModel> repairTasks = new();
+    private List<RepairTaskModel> filteredTasks = new();
+    private CreateRepairTaskRequest newTaskRequest = new();
+    private UpdateRepairTaskRequest updateTaskRequest = new();
+    private bool isEditMode = false;
+    private Guid editingTaskId;
+    private string searchTerm = "";
+    private string sortBy = "name";
+    private bool sortAscending = true;
+    private bool _showDialog = false;
+    private RenderFragment? _dialogTitle;
+    private string? errorMessage;
+    private bool _showDeleteConfirm;
+    private RepairTaskModel? _deleteTask;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRepairTasks();
+        ApplyFilters();
+    }
+
+    private async Task LoadRepairTasks()
+    {
+        var result = await serviceApi.GetRepairTasksAsync();
+        if (result.IsSuccess) repairTasks = result.Data!;
+    }
+
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchTerm = e.Value?.ToString() ?? "";
+        ApplyFilters();
+    }
+
+    private void SetSortDirection(bool ascending) { sortAscending = ascending; ApplyFilters(); }
+
+    private void ApplyFilters()
+    {
+        var filtered = repairTasks.AsEnumerable();
+        if (!string.IsNullOrEmpty(searchTerm))
+            filtered = filtered.Where(t => t.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                t.Parts.Any(p => p.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)));
+
+        filtered = sortBy switch
+        {
+            "cost" => sortAscending ? filtered.OrderBy(t => t.TotalCost) : filtered.OrderByDescending(t => t.TotalCost),
+            "duration" => sortAscending ? filtered.OrderBy(t => t.EstimatedDurationInMins) : filtered.OrderByDescending(t => t.EstimatedDurationInMins),
+            "labor" => sortAscending ? filtered.OrderBy(t => t.LaborCost) : filtered.OrderByDescending(t => t.LaborCost),
+            _ => sortAscending ? filtered.OrderBy(t => t.Name) : filtered.OrderByDescending(t => t.Name)
+        };
+        filteredTasks = filtered.ToList();
+    }
+
+    private void ShowCreateModal()
+    {
+        isEditMode = false;
+        newTaskRequest = new CreateRepairTaskRequest();
+        AddPart();
+        _dialogTitle = b => b.AddContent(0, "Create New Service");
+        _showDialog = true;
+        errorMessage = null;
+    }
+
+    private void ShowEditModal(RepairTaskModel task)
+    {
+        isEditMode = true;
+        editingTaskId = task.RepairTaskId;
+        updateTaskRequest = new UpdateRepairTaskRequest
+        {
+            Name = task.Name,
+            LaborCost = task.LaborCost,
+            EstimatedDurationInMins = task.EstimatedDurationInMins,
+            Parts = task.Parts.Select(p => new UpdateRepairTaskPartRequest { PartId = p.PartId, Name = p.Name, Cost = p.Cost, Quantity = p.Quantity }).ToList()
+        };
+        _dialogTitle = b => b.AddContent(0, "Edit Service");
+        _showDialog = true;
+        errorMessage = null;
+    }
+
+    private void HideDialog() { _showDialog = false; errorMessage = null; }
+
+    private void AddPart()
+    {
+        if (!isEditMode) newTaskRequest.Parts.Add(new CreateRepairTaskPartRequest { Name = "", Cost = 0, Quantity = 1 });
+        else updateTaskRequest.Parts.Add(new UpdateRepairTaskPartRequest { Name = "", Cost = 0, Quantity = 1 });
+    }
+
+    private void RemovePart(int index)
+    {
+        if (!isEditMode && newTaskRequest.Parts.Count > 1) newTaskRequest.Parts.RemoveAt(index);
+        else if (isEditMode && updateTaskRequest.Parts.Count > 1) updateTaskRequest.Parts.RemoveAt(index);
+    }
+
+    private async Task SaveTask()
+    {
+        errorMessage = null;
+        if (isEditMode)
+        {
+            var task = repairTasks.FirstOrDefault(t => t.RepairTaskId == editingTaskId);
+            if (task != null)
+            {
+                var result = await serviceApi.UpdateRepairTaskAsync(task.RepairTaskId, updateTaskRequest);
+                if (result.IsSuccess) { HideDialog(); await LoadRepairTasks(); ApplyFilters(); }
+                else errorMessage = result.FirstErrorMessage;
+            }
+        }
+        else
+        {
+            var result = await serviceApi.CreateRepairTaskAsync(newTaskRequest);
+            if (result.IsSuccess) { HideDialog(); repairTasks.Add(result.Data!); ApplyFilters(); }
+            else errorMessage = result.FirstErrorMessage;
+        }
+    }
+
+    private void ShowDeleteConfirm(RepairTaskModel task) { _deleteTask = task; _showDeleteConfirm = true; }
+    private void CancelDelete() { _showDeleteConfirm = false; _deleteTask = null; }
+    private async Task ConfirmDelete()
+    {
+        if (_deleteTask is not null)
+        {
+            await serviceApi.DeleteRepairTaskAsync(_deleteTask.RepairTaskId);
+            await LoadRepairTasks();
+            ApplyFilters();
+        }
+        _showDeleteConfirm = false;
+        _deleteTask = null;
+    }
+
+    private string GetTaskEmoji(string name)
+    {
+        if (name.Contains("wheel", StringComparison.OrdinalIgnoreCase)) return "🛞";
+        if (name.Contains("brake", StringComparison.OrdinalIgnoreCase)) return "🛑";
+        if (name.Contains("oil", StringComparison.OrdinalIgnoreCase)) return "🛢️";
+        if (name.Contains("engine", StringComparison.OrdinalIgnoreCase)) return "🧰";
+        if (name.Contains("battery", StringComparison.OrdinalIgnoreCase)) return "🔋";
+        if (name.Contains("filter", StringComparison.OrdinalIgnoreCase)) return "🧽";
+        if (name.Contains("belt", StringComparison.OrdinalIgnoreCase)) return "⛓️";
+        if (name.Contains("transmission", StringComparison.OrdinalIgnoreCase)) return "🔁";
+        if (name.Contains("air", StringComparison.OrdinalIgnoreCase)) return "❄️";
+        if (name.Contains("spark", StringComparison.OrdinalIgnoreCase)) return "⚡";
+        return "🔧";
+    }
+}

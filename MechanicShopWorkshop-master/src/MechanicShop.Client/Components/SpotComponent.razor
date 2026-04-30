@@ -1,0 +1,9 @@
+<div class="spot-badge spot-@Spot.ToString().ToLower()">
+    <div class="spot-dot"></div>
+    <span class="spot-label">Spot @Spot.ToString()</span>
+</div>
+
+@code {
+    [Parameter]
+    public Spot Spot { get; set; }
+}

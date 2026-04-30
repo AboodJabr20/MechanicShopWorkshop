@@ -1,0 +1,365 @@
+/* ================================================================
+   Services (RepairTaskList) — Premium Dark UI
+   ================================================================ */
+
+.svc-page {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+}
+
+/* ── Header ── */
+.svc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.svc-header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.svc-header-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba(249,115,22,0.35);
+}
+
+.svc-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #f1f5f9;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.svc-subtitle {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin: 0.15rem 0 0;
+}
+
+/* ── Buttons ── */
+.svc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.2rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.svc-btn-primary {
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(249,115,22,0.35);
+}
+
+.svc-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(249,115,22,0.5);
+}
+
+/* ── Filter Bar ── */
+.svc-filter-bar {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 0.85rem 1.1rem;
+}
+
+.svc-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+
+.svc-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.svc-search-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 0.52rem 0.85rem 0.52rem 2.25rem;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.svc-search-input:focus {
+    outline: none;
+    border-color: rgba(249,115,22,0.4);
+    box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+}
+
+.svc-search-input::placeholder { color: #475569; }
+
+.svc-select {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 0.52rem 0.85rem;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.svc-select option { background: #1a1d2e; }
+
+.svc-sort-btns {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.svc-sort-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #64748b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s;
+}
+
+.svc-sort-btn.active {
+    background: rgba(249,115,22,0.12);
+    border-color: rgba(249,115,22,0.35);
+    color: #f97316;
+}
+
+.svc-sort-btn:hover { color: #f97316; }
+
+/* ── Cards Grid ── */
+.svc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+
+.svc-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: all 0.25s;
+    position: relative;
+}
+
+.svc-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(249,115,22,0.25);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+}
+
+.svc-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+}
+
+.svc-card-emoji {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.svc-card-actions-top {
+    display: flex;
+    gap: 0.35rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.svc-card:hover .svc-card-actions-top {
+    opacity: 1;
+}
+
+.svc-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    transition: all 0.18s;
+}
+
+.svc-icon-btn:hover {
+    background: rgba(255,255,255,0.1);
+    color: #f1f5f9;
+}
+
+.svc-icon-btn-danger:hover {
+    background: rgba(239,68,68,0.12);
+    border-color: rgba(239,68,68,0.3);
+    color: #f87171;
+}
+
+.svc-card-name {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin: 0 0 0.5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.svc-card-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-bottom: 0.85rem;
+}
+
+.svc-card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* ── Costs ── */
+.svc-card-costs {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 0.85rem;
+}
+
+.svc-cost-item {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.svc-cost-divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(255,255,255,0.08);
+}
+
+.svc-cost-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.svc-cost-val {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.svc-cost-grand {
+    background: linear-gradient(135deg, #f97316, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ── Parts ── */
+.svc-parts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.svc-part-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #64748b;
+    padding: 0.2rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.svc-part-row:last-child { border-bottom: none; }
+
+.svc-part-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.svc-part-cost {
+    color: #475569;
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+}
+
+.svc-parts-more {
+    font-size: 0.72rem;
+    color: #f97316;
+    text-align: center;
+    padding-top: 0.2rem;
+    font-weight: 600;
+}
+
+/* ── Empty State ── */
+.svc-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    color: #64748b;
+}
+
+.svc-empty-icon {
+    font-size: 3rem;
+    color: #334155;
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.svc-empty h3 {
+    color: #475569;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}

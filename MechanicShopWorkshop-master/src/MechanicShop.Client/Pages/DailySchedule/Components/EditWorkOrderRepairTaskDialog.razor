@@ -1,0 +1,135 @@
+<div>
+    @if (_repairTasks is not null)
+    {
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:0.75rem; margin-bottom:1.5rem;">
+            @foreach (var task in _repairTasks)
+            {
+                var sel = IsSelected(task.RepairTaskId);
+                <div @onclick="() => ToggleTask(task.RepairTaskId)"
+                     style="background:@(sel ? "rgba(249,115,22,0.1)" : "rgba(255,255,255,0.025)");
+                            border:1px solid @(sel ? "rgba(249,115,22,0.4)" : "rgba(255,255,255,0.08)");
+                            border-radius:12px; padding:0.85rem; cursor:pointer; transition:all 0.2s; position:relative;">
+                    <!-- Header -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <span style="font-weight:700; font-size:0.85rem; color:@(sel ? "#f97316" : "#e2e8f0");">@task.Name</span>
+                        <span style="font-size:1.1rem;">@GetTaskEmoji(task.Name)</span>
+                    </div>
+                    <!-- Stats -->
+                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.72rem; color:#64748b;">
+                        <span style="display:flex; align-items:center; gap:0.25rem;"><i class="bi bi-clock"></i> @task.EstimatedDurationInMins min</span>
+                        <span style="display:flex; align-items:center; gap:0.25rem;"><i class="bi bi-cash-coin"></i> $@task.TotalCost</span>
+                        <span style="display:flex; align-items:center; gap:0.25rem;"><i class="bi bi-gear"></i> @task.Parts.Count parts</span>
+                    </div>
+                    <!-- Selected indicator -->
+                    @if (sel)
+                    {
+                        <div style="position:absolute; top:6px; right:6px; width:20px; height:20px; border-radius:6px; background:linear-gradient(135deg,#f97316,#ef4444); display:flex; align-items:center; justify-content:center;">
+                            <i class="bi bi-check-lg" style="color:#fff; font-size:0.7rem;"></i>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="display:flex; justify-content:center; padding:2rem;">
+            <div class="spinner-border" role="status" style="color:#f97316;"><span class="visually-hidden">Loading...</span></div>
+        </div>
+    }
+
+    @if (errorMessage != null)
+    {
+        <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; padding:0.6rem 0.9rem; border-radius:10px; font-size:0.82rem; display:flex; align-items:flex-start; gap:0.45rem; margin-bottom:1rem;">
+            <i class="bi bi-exclamation-triangle-fill" style="margin-top:2px;"></i>
+            <div>@errorMessage</div>
+        </div>
+    }
+
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06); flex-wrap:wrap;">
+        <span style="font-size:0.78rem; color:#64748b;">@_selected.Count task(s) selected</span>
+        <div style="display:flex; gap:0.75rem;">
+            <button style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1.3rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid rgba(255,255,255,0.1);" @onclick="Cancel">
+                <i class="bi bi-x-lg"></i> Cancel
+            </button>
+            <button style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1.3rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:linear-gradient(135deg,#f97316,#ef4444); color:#fff; border:none; box-shadow:0 4px 15px rgba(249,115,22,0.4);" @onclick="Save" disabled="@(!_selected.Any())">
+                <i class="bi bi-check-lg"></i> Save Tasks
+            </button>
+        </div>
+    </div>
+</div>
+@code {
+    [Inject] private ServiceApi _serviceApi { get; set; } = default!; 
+
+    [Parameter, EditorRequired] public Guid WorkOrderId { get; set; }
+
+    [Parameter, EditorRequired] public List<Guid> SelectedRepairTaskIds { get; set; } = [];
+
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private List<RepairTaskModel>? _repairTasks = [];
+    private List<Guid> _selected = [];
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var repairTaskResult = await _serviceApi.GetRepairTasksAsync();
+
+        if (repairTaskResult.IsSuccess)
+        {
+            _repairTasks = repairTaskResult.Data;
+            _selected = SelectedRepairTaskIds.ToList();
+        }
+    }
+
+    private void ToggleTask(Guid taskId)
+    {
+        if (_selected.Contains(taskId))
+            _selected.Remove(taskId);
+        else
+            _selected.Add(taskId);
+    }
+
+    private string GetCardBorder(Guid taskId) =>
+        _selected.Contains(taskId) ? "border-success" : "border-secondary";
+
+    private async Task Save()
+    {
+        var updateWorkOrderRepairTasksResult = await _serviceApi.UpdateWorkOrderRepairTasksAsync(WorkOrderId, 
+            new ModifyRepairTaskRequest { RepairTaskIds = _selected.ToArray() });
+
+        if (updateWorkOrderRepairTasksResult.IsSuccess)
+        {
+            errorMessage = null;
+            await OnChange.InvokeAsync();
+        }
+        else
+        {
+            errorMessage = updateWorkOrderRepairTasksResult.FirstErrorMessage;
+        } 
+    }
+
+    private async Task Cancel()
+    {
+        await OnChange.InvokeAsync();
+    }
+
+    private string GetTaskEmoji(string name)
+    {
+        if (name.Contains("wheel", StringComparison.OrdinalIgnoreCase)) return "🛞";
+        if (name.Contains("brake", StringComparison.OrdinalIgnoreCase)) return "🛑";
+        if (name.Contains("spark", StringComparison.OrdinalIgnoreCase)) return "⚡";
+        if (name.Contains("oil", StringComparison.OrdinalIgnoreCase)) return "🛢️";
+        if (name.Contains("engine", StringComparison.OrdinalIgnoreCase)) return "🧰";
+        if (name.Contains("battery", StringComparison.OrdinalIgnoreCase)) return "🔋";
+        if (name.Contains("filter", StringComparison.OrdinalIgnoreCase)) return "🧽";
+        if (name.Contains("rotation", StringComparison.OrdinalIgnoreCase)) return "🌀";
+        if (name.Contains("belt", StringComparison.OrdinalIgnoreCase)) return "⛓️";
+        if (name.Contains("transmission", StringComparison.OrdinalIgnoreCase)) return "🔁";
+        if (name.Contains("conditioning", StringComparison.OrdinalIgnoreCase)) return "❄️";
+    
+        return "🔧"; // default
+    }
+
+    private bool IsSelected(Guid taskId) => _selected.Contains(taskId); 
+}

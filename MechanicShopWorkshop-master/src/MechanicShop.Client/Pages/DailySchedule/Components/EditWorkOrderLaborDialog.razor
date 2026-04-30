@@ -1,0 +1,105 @@
+<div>
+    @if (_labors is not null)
+    {
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1.5rem;">
+            @foreach (var labor in _labors)
+            {
+                var isSelected = _selectedLabor?.LaborId == labor.LaborId;
+                <div @onclick="() => _selectedLabor = labor"
+                     style="background:@(isSelected ? "rgba(249,115,22,0.12)" : "rgba(255,255,255,0.03)"); 
+                            border:1px solid @(isSelected ? "rgba(249,115,22,0.4)" : "rgba(255,255,255,0.08)"); 
+                            border-radius:12px; padding:0.9rem; cursor:pointer; transition:all 0.2s;
+                            display:flex; align-items:center; gap:0.7rem;"
+                     onmouseover="this.style.borderColor='rgba(249,115,22,0.3)'"
+                     onmouseout="this.style.borderColor='@(isSelected ? "rgba(249,115,22,0.4)" : "rgba(255,255,255,0.08)")'">
+                    <div style="width:36px; height:36px; border-radius:10px; background:@(isSelected ? "linear-gradient(135deg,#f97316,#ef4444)" : "rgba(255,255,255,0.06)"); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s;">
+                        @if (isSelected)
+                        {
+                            <i class="bi bi-check-lg" style="color:#fff; font-size:1rem;"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-person-fill" style="color:#64748b; font-size:0.9rem;"></i>
+                        }
+                    </div>
+                    <span style="font-weight:@(isSelected ? "700" : "500"); font-size:0.88rem; color:@(isSelected ? "#f97316" : "#cbd5e1");">@labor.Name</span>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="display:flex; justify-content:center; padding:2rem;">
+            <div class="spinner-border" role="status" style="color:#f97316;"><span class="visually-hidden">Loading...</span></div>
+        </div>
+    }
+
+    @if (errorMessage != null)
+    {
+        <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; padding:0.6rem 0.9rem; border-radius:10px; font-size:0.82rem; display:flex; align-items:flex-start; gap:0.45rem; margin-bottom:1rem;">
+            <i class="bi bi-exclamation-triangle-fill" style="margin-top:2px;"></i>
+            <div>@errorMessage</div>
+        </div>
+    }
+
+    <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.75rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);">
+        <button style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1.3rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid rgba(255,255,255,0.1); transition:all 0.2s;" @onclick="Cancel">
+            <i class="bi bi-x-lg"></i> Cancel
+        </button>
+        <button style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.55rem 1.3rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:linear-gradient(135deg,#f97316,#ef4444); color:#fff; border:none; box-shadow:0 4px 15px rgba(249,115,22,0.4); transition:all 0.2s;" @onclick="Save" disabled="@string.IsNullOrWhiteSpace(_selectedLabor?.LaborId)">
+            <i class="bi bi-check-lg"></i> Confirm
+        </button>
+    </div>
+</div>
+@code {
+    [Inject] private ServiceApi _serviceApi { get; set; } = default!;
+
+    private List<LaborModel>? _labors;
+    private LaborModel _selectedLabor = default!;
+    private string? errorMessage;
+
+    [Parameter, EditorRequired] public Guid WorkOrderId { get; set; }
+    [Parameter, EditorRequired] public LaborModel SelectedLabor { get; set; } = default!;
+
+    // Optional: pass pre-loaded labors from parent to avoid re-fetching
+    [Parameter] public List<LaborModel>? Labors { get; set; }
+
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _selectedLabor = SelectedLabor;
+
+        if (Labors is not null)
+        {
+            // Use pre-loaded list — instant, no API call
+            _labors = Labors;
+        }
+        else
+        {
+            var laborsResult = await _serviceApi.GetLaborsAsync();
+            if (laborsResult.IsSuccess)
+                _labors = laborsResult.Data;
+        }
+    }
+
+    private async Task Save()
+    {
+        var updateWorkOrderLaborResult = await _serviceApi.UpdateWorkOrderLaborAsync(WorkOrderId,
+            new AssignLaborRequest { LaborId = _selectedLabor.LaborId });
+
+        if (updateWorkOrderLaborResult.IsSuccess)
+        {
+            await OnChange.InvokeAsync(); 
+        }
+        else
+        {
+            errorMessage = updateWorkOrderLaborResult.FirstErrorMessage;
+        }
+    }
+
+    private async Task Cancel()
+    {
+        await OnChange.InvokeAsync(null);
+    }
+}

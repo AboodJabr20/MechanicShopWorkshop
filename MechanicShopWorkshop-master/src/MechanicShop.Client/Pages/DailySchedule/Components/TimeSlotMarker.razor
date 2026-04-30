@@ -1,0 +1,15 @@
+@code {
+    [Parameter]
+    public TimeOnly Time { get; set; }
+}
+
+<div style="height: 60px; box-sizing: border-box; border-top: 1px solid rgba(255,255,255,0.05); display: flex; align-items: flex-start; justify-content: flex-end; padding: 3px 8px 0 0; flex-shrink: 0;">
+    @if (Time.Minute == 0)
+    {
+        <span style="font-size: 0.7rem; font-weight: 700; color: #94a3b8; white-space: nowrap;">@Time.ToString(@"HH\:mm")</span>
+    }
+    else
+    {
+        <span style="font-size: 0.62rem; font-weight: 500; color: #374151; white-space: nowrap;">@Time.ToString(@"HH\:mm")</span>
+    }
+</div>

@@ -1,0 +1,513 @@
+@implements IDisposable
+@page "/schedules/{SelectedDate:datetime?}"
+@using System.Globalization
+
+@attribute [Authorize]
+
+<!-- ══════════════════════════════════════════════════
+     SCHEDULE PAGE — Premium Dark UI
+══════════════════════════════════════════════════ -->
+<div class="sc-page">
+
+    <!-- ── Toolbar ── -->
+    <div class="sc-toolbar">
+
+        <!-- Title -->
+        <div class="sc-title-group">
+            <div class="sc-title-icon">
+                <i class="bi bi-calendar-week-fill"></i>
+            </div>
+            <div>
+                <div class="sc-title">Daily Schedule</div>
+                <div class="sc-date-label">@_selectedDate.ToString("dddd, MMMM dd yyyy", CultureInfo.InvariantCulture)</div>
+            </div>
+        </div>
+
+        <!-- Date navigation -->
+        <div class="sc-date-nav">
+            <button class="sc-icon-btn" disabled="@_isLoading" @onclick="GoToPreviousDay" title="Previous day">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <div class="sc-datepicker-pill @(_isLoading ? "sc-pill-loading" : "")">
+                <InputDate Type="InputDateType.Date"
+                           @bind-Value="_selectedDate"
+                           @bind-Value:after="UpdateDaySchedule"
+                           class="sc-datepicker"
+                           id="dayScheduleDate"
+                           disabled="@_isLoading" />
+            </div>
+
+            <button class="sc-icon-btn" @onclick="GoToNextDay" disabled="@_isLoading" title="Next day">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+
+            <button class="sc-today-btn" @onclick="GoToToday" disabled="@_isLoading">
+                <i class="bi bi-calendar-heart-fill"></i>
+                Today
+            </button>
+        </div>
+
+        <!-- Labor filter -->
+        <div class="sc-labor-pill">
+            <i class="bi bi-person-badge-fill"></i>
+            <select @bind="_selectedLaborId" @bind:after="UpdateDaySchedule"
+                    class="sc-labor-select" disabled="@_isLoading">
+                <option value="">All Workers</option>
+                @if (_labors?.Any() == true)
+                {
+                    foreach (var labor in _labors)
+                    {
+                        <option value="@labor.LaborId">@labor.Name</option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+
+    <!-- ── Loading bar ── -->
+    <div class="sc-loader @(_isLoading ? "sc-loader-active" : "")">
+        <div class="sc-loader-fill"></div>
+    </div>
+
+    <!-- ── Schedule Grid ── -->
+    @if (operateHours is not null)
+    {
+        <!-- Spot header row (sticky to top) -->
+        <div class="sc-header-row">
+            <div class="sc-time-gutter-head"></div>
+            @foreach (var spot in _schedule.Spots)
+            {
+                <div class="sc-spot-head">
+                    <SpotComponent Spot="spot.Spot" />
+                </div>
+            }
+        </div>
+
+        <!-- Grid body — normal document flow, page scroll handles everything -->
+        <div class="sc-grid-body position-relative">
+
+            @if (_selectedDate.Date == DateTime.Today)
+            {
+                <div id="nowLineTarget"
+                     style="position: absolute; top: 0; left: 0; right: 0; z-index: 20; pointer-events: none; display: none;">
+                    <div class="sc-now-line">
+                        <div class="sc-now-dot"></div>
+                        <span class="sc-now-label">@DateTime.Now.ToString("HH:mm", CultureInfo.InvariantCulture)</span>
+                    </div>
+                </div>
+            }
+
+            <!-- Time gutter -->
+            <div class="sc-time-gutter">
+                @foreach (var time in GenerateTimeSlots())
+                {
+                    <TimeSlotMarker Time="time" />
+                }
+            </div>
+
+            <!-- Spot columns -->
+            @foreach (var spot in _schedule.Spots)
+            {
+                <div class="sc-spot-col">
+                    @foreach (var slot in spot.Slots)
+                    {
+                        var closingTime = _selectedDate.Add(operateHours.ClosingTime.ToTimeSpan());
+                        if (slot.EndAt > closingTime) { slot.EndAt = closingTime; }
+                        <AvailabilitySlotComponent Slot="slot"
+                            OnDeleteWorkOrder="DeleteWorkOrder"
+                            OnConfirmDeleteWorkOrder="ShowDeleteConfirmation"
+                            OnNewWorkOrderDialog="() => ShowNewWorkOrderDialog(slot)"
+                            OnEditWorkOrderLaborDialog="() => ShowEditLaborDialog(slot)"
+                            OnEditWorkOrderRepairTasksDialog="() => ShowEditRepairTasksDialog(slot)"
+                            OnEditWorkOrderStateDialog="() => ShowEditStateDialog(slot)"
+                            OnRelocateWorkOrderDialog="() => ShowRelocateWorkOrderDialog(slot)" />
+                    }
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+<TemplatedDialog Show="_showDialog" OnClose="HideDialog" Title="_dialogTitle" Meta="_dialogMeta">
+    @_activeDialogContent
+</TemplatedDialog>
+
+@* ── Delete Confirmation Modal ── *@
+@if (_showDeleteConfirm && _deleteSlot is not null)
+{
+    <div style="position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); animation:dlg-backdrop-in 0.2s;" @onclick="CancelDelete">
+        <div style="background:#181b2e; border:1px solid rgba(239,68,68,0.2); border-radius:20px; padding:2rem; max-width:420px; width:90%; box-shadow:0 24px 80px rgba(0,0,0,0.6); animation:dlg-enter 0.35s cubic-bezier(0.16,1,0.3,1);" @onclick:stopPropagation="true">
+            <!-- Icon -->
+            <div style="display:flex; justify-content:center; margin-bottom:1.25rem;">
+                <div style="width:56px; height:56px; border-radius:16px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); display:flex; align-items:center; justify-content:center;">
+                    <i class="bi bi-trash3-fill" style="font-size:1.5rem; color:#f87171;"></i>
+                </div>
+            </div>
+            <!-- Title -->
+            <h3 style="text-align:center; font-size:1.1rem; font-weight:800; color:#f1f5f9; margin-bottom:0.5rem;">Delete Work Order?</h3>
+            <p style="text-align:center; font-size:0.82rem; color:#64748b; margin-bottom:1.25rem;">This action cannot be undone.</p>
+            <!-- Details -->
+            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:0.85rem; margin-bottom:1.5rem; display:flex; flex-direction:column; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:#cbd5e1;">
+                    <i class="bi bi-clock" style="color:#f97316;"></i>
+                    <span>@_deleteSlot.StartAt.ToString("HH:mm") ➔ @_deleteSlot.EndAt.ToString("HH:mm")</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:#cbd5e1;">
+                    <i class="bi bi-car-front-fill" style="color:#f97316;"></i>
+                    <span>@_deleteSlot.Vehicle</span>
+                </div>
+                @if (_deleteSlot.Labor is not null)
+                {
+                    <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; color:#cbd5e1;">
+                        <i class="bi bi-person-fill" style="color:#f97316;"></i>
+                        <span>@_deleteSlot.Labor.Name</span>
+                    </div>
+                }
+            </div>
+            <!-- Buttons -->
+            <div style="display:flex; gap:0.75rem;">
+                <button style="flex:1; padding:0.6rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:rgba(255,255,255,0.05); color:#cbd5e1; border:1px solid rgba(255,255,255,0.1); transition:all 0.2s;" @onclick="CancelDelete">
+                    Cancel
+                </button>
+                <button style="flex:1; padding:0.6rem; border-radius:10px; font-size:0.85rem; font-weight:700; cursor:pointer; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border:none; box-shadow:0 4px 15px rgba(239,68,68,0.4); transition:all 0.2s;" @onclick="ConfirmDelete">
+                    <i class="bi bi-trash3-fill" style="margin-right:0.3rem;"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+
+    [Inject] private AuthenticationStateProvider _authStateProvider { get; set; } = default!;
+    [Inject] private ServiceApi _serviceApi { get; set; } = default!;
+    [Inject] private NavigationManager _navigation { get; set; } = default!;
+    [Inject] private IJSRuntime _jsRuntime { get; set; } = default!;
+
+    [Parameter] public DateTime? SelectedDate { get; set; }
+    private DateTime _selectedDate;
+
+    private ScheduleModel _schedule = new();
+    private List<LaborModel>? _labors;
+    private List<CustomerModel>? _customers;
+    private List<RepairTaskModel>? _repairTasks;
+    private Guid? _selectedLaborId;
+    private AvailabilitySlotModel? SelectedSlot;
+    private TimeSpan _maxAllowedDuration;
+    private RenderFragment? _activeDialogContent;
+
+    private bool _isPM;
+    private string? _userId;
+    private bool _isLoading;
+    private bool _showDialog;
+
+    private RenderFragment? _dialogTitle;
+    private RenderFragment? _dialogMeta;
+
+    private CancellationTokenSource? _cts;
+    private bool _needsPositioning;
+
+    private OperatingHoursResponse operateHours = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _cts = new();
+        _ = StartRefreshing(_cts.Token);
+        _selectedDate = SelectedDate ?? DateTime.Today;
+
+        var hoursTask = _serviceApi.GetOperateHoursAsync();
+        var laborsTask = _serviceApi.GetLaborsAsync();
+        var customersTask = _serviceApi.GetCustomersAsync();
+        var repairTasksTask = _serviceApi.GetRepairTasksAsync();
+
+        await Task.WhenAll(hoursTask, laborsTask, customersTask, repairTasksTask);
+
+        if (hoursTask.Result.IsSuccess) operateHours = hoursTask.Result.Data!;
+        if (laborsTask.Result.IsSuccess) _labors = laborsTask.Result.Data;
+        if (customersTask.Result.IsSuccess) _customers = customersTask.Result.Data;
+        if (repairTasksTask.Result.IsSuccess) _repairTasks = repairTasksTask.Result.Data;
+
+        var user = (await _authStateProvider.GetAuthenticationStateAsync()).User;
+        _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        _isPM = user.IsInRole("Manager");
+
+        await UpdateDaySchedule();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || _needsPositioning)
+        {
+            _needsPositioning = false;
+            await PositionNowLine();
+        }
+    }
+
+    private async Task StartRefreshing(CancellationToken token)
+    {
+        while (!token.IsCancellationRequested)
+        {
+            StateHasChanged();
+            await Task.Delay(30000, token);
+        }
+    }
+
+    private async Task UpdateDaySchedule()
+    {
+        _isLoading = true;
+        StateHasChanged();
+
+        var result = await _serviceApi.GetDailySchedule(DateOnly.FromDateTime(_selectedDate), _selectedLaborId);
+        if (result.IsSuccess) _schedule = result.Data!;
+
+        _isLoading = false;
+        _needsPositioning = (_selectedDate.Date == DateTime.Today);
+        StateHasChanged();
+    }
+
+    private async Task GoToToday()
+    {
+        _selectedDate = DateTime.Today;
+        NavigateToCurrentDate();
+        await UpdateDaySchedule();
+    }
+
+    private async Task GoToPreviousDay()
+    {
+        _selectedDate = _selectedDate.AddDays(-1);
+        NavigateToCurrentDate();
+        await UpdateDaySchedule();
+    }
+
+    private async Task GoToNextDay()
+    {
+        _selectedDate = _selectedDate.AddDays(1);
+        NavigateToCurrentDate();
+        await UpdateDaySchedule();
+    }
+
+    private void NavigateToCurrentDate()
+    {
+        var dateParam = _selectedDate.ToString("yyyy-MM-dd");
+        _navigation.NavigateTo($"/schedules/{dateParam}");
+    }
+
+    private async Task DeleteWorkOrder(Guid workOrderId)
+    {
+        var result = await _serviceApi.DeleteWorkOrderAsync(workOrderId);
+        if (result.IsSuccess) await UpdateDaySchedule();
+    }
+
+    private async Task OnWorkOrderCreatedHandler()
+    {
+        HideDialog();
+        await UpdateDaySchedule();
+    }
+
+    private void HideDialog()
+    {
+        _showDialog = false;
+        _activeDialogContent = null;
+        SelectedSlot = null;
+    }
+
+    // ── Delete Confirmation ──
+    private bool _showDeleteConfirm;
+    private AvailabilitySlotModel? _deleteSlot;
+
+    private void ShowDeleteConfirmation(AvailabilitySlotModel slot)
+    {
+        _deleteSlot = slot;
+        _showDeleteConfirm = true;
+    }
+
+    private void CancelDelete()
+    {
+        _showDeleteConfirm = false;
+        _deleteSlot = null;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (_deleteSlot?.WorkOrderId is not null)
+        {
+            await DeleteWorkOrder(_deleteSlot.WorkOrderId.Value);
+        }
+        _showDeleteConfirm = false;
+        _deleteSlot = null;
+    }
+
+    private void ShowDialog(RenderFragment content)
+    {
+        _activeDialogContent = content;
+        _showDialog = true;
+    }
+
+    private IEnumerable<TimeOnly> GenerateTimeSlots()
+    {
+        var start = operateHours.OpeningTime;
+        var end = operateHours.ClosingTime;
+        var maxIterations = 24 * 60 / 15;
+        var current = start;
+        var iteration = 0;
+        while (iteration++ < maxIterations)
+        {
+            yield return current;
+            current = current.Add(TimeSpan.FromMinutes(15));
+            if (current >= end) break;
+            if (current == start) break;
+        }
+    }
+
+    private void ShowNewWorkOrderDialog(AvailabilitySlotModel slot)
+    {
+        SelectedSlot = slot;
+        _maxAllowedDuration = slot.EndAt - slot.StartAt;
+        _dialogTitle = b => b.AddContent(0, "New Work Order");
+        _dialogMeta = b =>
+        {
+            b.OpenElement(0, "div");
+            b.AddAttribute(1, "style", "display:flex; flex-wrap:wrap; gap:1rem; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:0.6rem 1rem; font-size:0.82rem; color:#94a3b8;");
+            b.AddMarkupContent(2, $"<span>⏰ <strong>Time:</strong> {slot.StartAt:HH\\:mm} ➔ {slot.EndAt:HH\\:mm}</span>");
+            b.CloseElement();
+        };
+        ShowDialog(b =>
+        {
+            b.OpenComponent<WorkOrderForm>(0);
+            b.AddAttribute(1, "MaxAllowedDuration", _maxAllowedDuration);
+            b.AddAttribute(2, "OnWorkOrderCreated", EventCallback.Factory.Create(this, OnWorkOrderCreatedHandler));
+            b.AddAttribute(3, "StartAt", slot.StartAt.LocalDateTime);
+            b.AddAttribute(4, "Spot", slot.Spot);
+            b.AddAttribute(5, "Disabled", slot.WorkOrderLocked);
+            b.AddAttribute(6, "PreloadedCustomers", _customers);
+            b.AddAttribute(7, "PreloadedRepairTasks", _repairTasks);
+            b.AddAttribute(8, "PreloadedLabors", _labors);
+            b.CloseComponent();
+        });
+    }
+
+    private void ShowEditLaborDialog(AvailabilitySlotModel slot)
+    {
+        _dialogTitle = b => b.AddContent(0, "Reassign Labor");
+        _dialogMeta = b =>
+        {
+            b.OpenElement(0, "div");
+            b.AddAttribute(1, "style", "display:flex; flex-wrap:wrap; gap:1rem; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:0.6rem 1rem; font-size:0.82rem; color:#94a3b8;");
+            b.AddMarkupContent(2, $"<span>🏷️ <strong>WO:</strong> {slot.WorkOrderId.ToString()?.Substring(0, 8)}</span>");
+            b.AddMarkupContent(3, $"<span>⏰ <strong>Time:</strong> {slot.StartAt:HH\\:mm} ➔ {slot.EndAt:HH\\:mm}</span>");
+            b.AddMarkupContent(4, $"<span>🚗 <strong>Vehicle:</strong> {slot.Vehicle}</span>");
+            b.AddMarkupContent(5, $"<span>👷 <strong>Labor:</strong> {slot.Labor?.Name}</span>");
+            b.CloseElement();
+        };
+        ShowDialog(b =>
+        {
+            b.OpenComponent<EditWorkOrderLaborDialog>(0);
+            b.AddAttribute(1, "WorkOrderId", slot.WorkOrderId);
+            b.AddAttribute(2, "SelectedLabor", slot.Labor);
+            b.AddAttribute(3, "Labors", _labors);
+            b.AddAttribute(4, "OnChange", EventCallback.Factory.Create(this, OnWorkOrderChanged));
+            b.CloseComponent();
+        });
+    }
+
+    private void ShowEditRepairTasksDialog(AvailabilitySlotModel slot)
+    {
+        _dialogTitle = b => b.AddContent(0, "Modify Work Order Tasks");
+        _dialogMeta = b =>
+        {
+            b.OpenElement(0, "div");
+            b.AddAttribute(1, "style", "display:flex; flex-wrap:wrap; gap:1rem; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:0.6rem 1rem; font-size:0.82rem; color:#94a3b8;");
+            b.AddMarkupContent(2, $"<span>🏷️ <strong>WO:</strong> {slot.WorkOrderId.ToString()?.Substring(0, 8)}</span>");
+            b.AddMarkupContent(3, $"<span>⏰ <strong>Time:</strong> {slot.StartAt:HH\\:mm} ➔ {slot.EndAt:HH\\:mm}</span>");
+            b.AddMarkupContent(4, $"<span>🚗 <strong>Vehicle:</strong> {slot.Vehicle}</span>");
+            b.CloseElement();
+        };
+        ShowDialog(b =>
+        {
+            b.OpenComponent<EditWorkOrderRepairTaskDialog>(0);
+            b.AddAttribute(1, "WorkOrderId", slot.WorkOrderId);
+            b.AddAttribute(2, "SelectedRepairTaskIds", slot.RepairTasks.Select(x => x.RepairTaskId).ToList());
+            b.AddAttribute(3, "OnChange", EventCallback.Factory.Create(this, OnWorkOrderChanged));
+            b.CloseComponent();
+        });
+    }
+
+    private void ShowEditStateDialog(AvailabilitySlotModel slot)
+    {
+        _dialogTitle = b => b.AddContent(0, "Update Work Order State");
+        _dialogMeta = b =>
+        {
+            b.OpenElement(0, "div");
+            b.AddAttribute(1, "style", "display:flex; flex-wrap:wrap; gap:1rem; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:0.6rem 1rem; font-size:0.82rem; color:#94a3b8;");
+            b.AddMarkupContent(2, $"<span>🏷️ <strong>WO:</strong> {slot.WorkOrderId.ToString()?.Substring(0, 8)}</span>");
+            b.AddMarkupContent(3, $"<span>⏰ <strong>Time:</strong> {slot.StartAt:HH\\:mm} ➔ {slot.EndAt:HH\\:mm}</span>");
+            b.AddMarkupContent(4, $"<span>🚗 <strong>Vehicle:</strong> {slot.Vehicle}</span>");
+            b.CloseElement();
+        };
+        ShowDialog(b =>
+        {
+            b.OpenComponent<EditWorkOrderStateDialog>(0);
+            b.AddAttribute(1, "WorkOrderState", slot.State);
+            b.AddAttribute(2, "WorkOrderId", slot.WorkOrderId);
+            b.AddAttribute(3, "IsReadonlyDueToOwnership", !_isPM && slot.Labor?.LaborId != _userId);
+            b.AddAttribute(4, "OnChange", EventCallback.Factory.Create(this, OnWorkOrderChanged));
+            b.CloseComponent();
+        });
+    }
+
+    private void ShowRelocateWorkOrderDialog(AvailabilitySlotModel slot)
+    {
+        _dialogTitle = b => b.AddContent(0, "Relocate Work Order");
+        _dialogMeta = b =>
+        {
+            b.OpenElement(0, "div");
+            b.AddAttribute(1, "style", "display:flex; flex-wrap:wrap; gap:1rem; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:0.6rem 1rem; font-size:0.82rem; color:#94a3b8;");
+            b.AddMarkupContent(2, $"<span>🏷️ <strong>WO:</strong> {slot.WorkOrderId.ToString()?.Substring(0, 8)}</span>");
+            b.AddMarkupContent(3, $"<span>⏰ <strong>Time:</strong> {slot.StartAt:HH\\:mm} ➔ {slot.EndAt:HH\\:mm}</span>");
+            b.AddMarkupContent(4, $"<span>🚗 <strong>Vehicle:</strong> {slot.Vehicle}</span>");
+            b.CloseElement();
+        };
+        ShowDialog(b =>
+        {
+            b.OpenComponent<RelocateWorkOrderDialog>(0);
+            b.AddAttribute(1, "WorkOrderId", slot.WorkOrderId);
+            b.AddAttribute(2, "StartAt", slot.StartAt);
+            b.AddAttribute(3, "CurrentSpot", slot.Spot);
+            b.AddAttribute(4, "OnChange", EventCallback.Factory.Create(this, OnWorkOrderChanged));
+            b.CloseComponent();
+        });
+    }
+
+    private async Task OnWorkOrderChanged()
+    {
+        HideDialog();
+        await UpdateDaySchedule();
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+
+    private double GetNowLineMinutes()
+    {
+        if (operateHours is null) return -1;
+        if (_selectedDate.Date != DateTime.Today) return -1;
+        var now = TimeOnly.FromDateTime(DateTime.Now);
+        var open = operateHours.OpeningTime;
+        var close = operateHours.ClosingTime;
+        if (open >= close) return -1;
+        if (now < open || now > close) return -1;
+        return (now - open).TotalMinutes;
+    }
+
+    private async Task PositionNowLine()
+    {
+        var minutes = GetNowLineMinutes();
+        if (minutes >= 0)
+            await _jsRuntime.InvokeVoidAsync("positionNowLine", "nowLineTarget", minutes);
+    }
+}
