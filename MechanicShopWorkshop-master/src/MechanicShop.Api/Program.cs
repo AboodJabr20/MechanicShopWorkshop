@@ -38,14 +38,16 @@ if (app.Environment.IsDevelopment())
 
     app.MapScalarApiReference();
 
-    await app.InitialiseDatabaseAsync();
-
     app.UseWebAssemblyDebugging();
 }
 else
 {
     app.UseHsts();
 }
+
+await app.InitialiseDatabaseAsync();
+
+app.UseRequestLocalization("en-US");
 
 app.UseCoreMiddlewares(builder.Configuration);
 
